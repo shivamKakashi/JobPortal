@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/*
+ * HiLabs Careers design system, from the Figma file "01 • Design system — Foundations".
+ * Token names in Figma → here: blue → brand, blueDark → brand-600, blueSoft → brand-50,
+ * ink → ink, navy → navy, muted → muted, border → line, canvas → paper,
+ * green/greenSoft → success/-50, amber/amberSoft → warning/-50, red/redSoft → danger/-50.
+ * Radii: badges 6px (rounded-sm), buttons and inputs 8px (rounded-md), cards and dialogs 12px (rounded-lg).
+ */
+@theme {
+  --color-ink: #18212f;
+  --color-ink-2: #222d3d;
+  --color-ink-3: #2f3b4d;
+  --color-navy: #101e33;
+  --color-brand: #006fce;
+  --color-brand-600: #0055a3;
+  --color-brand-700: #00478a;
+  --color-brand-50: #ebf5ff;
+  --color-brand-100: #d4e8fb;
+  --color-paper: #f5f7fa;
+  --color-line: #dde4ed;
+  --color-muted: #596779;
+  --color-success: #176c4e;
+  --color-success-50: #eaf7f0;
+  --color-warning: #8b590a;
+  --color-warning-50: #fff4dc;
+  --color-danger: #b33232;
+  --color-danger-50: #fff0ef;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Kept as no-ops: the Figma system has no corner triangle or grid backgrounds. */
+  .hi-corner,
+  .hi-corner-lg,
+  .hi-grid,
+  .hi-grid-light {
+    position: relative;
+  }
+}
+
+/* Table → record cards below md (Figma mobile tables). Cells get data-label from <Table>. */
+@media (max-width: 767.98px) {
+  .hi-table thead {
+    display: none;
+  }
+  .hi-table table,
+  .hi-table tbody {
+    display: block;
+  }
+  .hi-table tbody {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  .hi-table tbody > tr {
+    display: block;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    padding: 0.75rem 1rem;
+  }
+  .hi-table tbody > tr > td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.375rem 0 !important;
+    white-space: normal !important;
+    text-align: right;
+  }
+  .hi-table tbody > tr > td:first-child {
+    text-align: left;
+    font-weight: 600;
+  }
+  .hi-table tbody > tr > td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .hi-table tbody > tr > td:empty {
+    display: none;
+  }
+}

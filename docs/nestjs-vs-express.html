@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NestJS vs Express</title>
+<style>
+:root {
+  --bg: #ffffff; --paper: #f6f7f9; --ink: #232323; --muted: #61666d; --line: #e2e5ea;
+  --brand: #0074e5; --brand-soft: #e6f1fd; --code: #f1f3f6;
+  --ex: #8a5a00; --ex-soft: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16181b; --paper: #1d2024; --ink: #e9ebee; --muted: #9aa1aa; --line: #2c3036;
+    --brand: #4da3ff; --brand-soft: #14263d; --code: #23272d; --ex: #f0b94a; --ex-soft: #33280f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16181b; --paper: #1d2024; --ink: #e9ebee; --muted: #9aa1aa; --line: #2c3036;
+  --brand: #4da3ff; --brand-soft: #14263d; --code: #23272d; --ex: #f0b94a; --ex-soft: #33280f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-size: 30px; margin: 0 0 6px; }
+.lede { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+h2 { font-size: 22px; margin: 44px 0 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 0 0 8px; }
+p { margin: 8px 0; }
+code { font: 13.5px/1.5 "Roboto Mono", Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 3px; }
+pre { background: var(--code); border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; border-radius: 4px; margin: 10px 0 0; }
+pre code { background: none; padding: 0; font-size: 13px; }
+
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; background: var(--paper); }
+.card.express { border-top: 4px solid var(--ex); }
+.card.nest { border-top: 4px solid var(--brand); }
+.card ul { margin: 8px 0 0; padding-left: 20px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 3px; margin-bottom: 8px; }
+.tag.express { background: var(--ex-soft); color: var(--ex); }
+.tag.nest { background: var(--brand-soft); color: var(--brand); }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 4px; }
+.step { border: 1px solid var(--line); background: var(--bg); border-radius: 4px; padding: 7px 11px; font-size: 14px; text-align: center; }
+.step small { display: block; color: var(--muted); font-size: 11.5px; }
+.step.ex { border-color: var(--ex); background: var(--ex-soft); }
+.step.ne { border-color: var(--brand); background: var(--brand-soft); }
+.step.core { font-weight: 600; }
+.arrow { color: var(--muted); font-size: 18px; }
+
+.layers { display: grid; gap: 8px; margin-top: 10px; }
+.layer { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; background: var(--paper); }
+.layer b { color: var(--brand); }
+.layer span { font-size: 14.5px; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--brand-soft); }
+td:first-child { font-weight: 500; }
+
+.code-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.code-pair > div, .summary > div { min-width: 0; }
+.table-wrap { overflow-x: auto; }
+.note { color: var(--muted); font-size: 14px; }
+.verdict { border-left: 4px solid var(--brand); background: var(--brand-soft); padding: 14px 18px; border-radius: 4px; }
+
+@media (max-width: 760px) {
+  .summary, .code-pair { grid-template-columns: 1fr; }
+  .layer { grid-template-columns: 1fr; gap: 2px; }
+  main { padding: 28px 16px 60px; }
+}
+@media print {
+  h2 { break-after: avoid; }
+  .card, pre, table, .layer { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>NestJS vs Express</h1>
+<p class="lede">Express is a small HTTP library. NestJS is a framework built <em>on top of</em> Express that decides how your code is organised. HiLabs Careers uses NestJS, running on Express underneath.</p>
+
+<div class="summary">
+  <div class="card express">
+    <span class="tag express">Express</span>
+    <h3>A router plus middleware</h3>
+    <ul>
+      <li>You get <code>app.get()</code>, <code>app.use()</code>, <code>req</code> and <code>res</code>. That's about it.</li>
+      <li>You choose the folder layout, validation, auth, error format and how parts share code.</li>
+      <li>Fast to start; structure depends on the team's discipline.</li>
+    </ul>
+  </div>
+  <div class="card nest">
+    <span class="tag nest">NestJS</span>
+    <h3>An application framework</h3>
+    <ul>
+      <li>Adds modules, controllers, services and dependency injection.</li>
+      <li>Has a fixed request pipeline: guards, pipes, interceptors and exception filters.</li>
+      <li>More concepts to learn; every feature ends up looking the same, which helps as the app grows.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>1. What happens to a request</h2>
+
+<p><b>Express:</b> every request passes through a list of functions in the order you registered them. Each one either answers or calls <code>next()</code>.</p>
+<div class="flow">
+  <div class="step">Request</div><span class="arrow">→</span>
+  <div class="step ex">middleware<small>app.use()</small></div><span class="arrow">→</span>
+  <div class="step ex">middleware</div><span class="arrow">→</span>
+  <div class="step ex core">route handler<small>(req, res) =&gt; …</small></div><span class="arrow">→</span>
+  <div class="step">Response</div>
+</div>
+<p class="note">Auth, validation, logging and error handling are all "just middleware", written however you like.</p>
+
+<p style="margin-top:20px"><b>NestJS:</b> the same Express middleware runs first, then Nest adds named stages, each with one job.</p>
+<div class="flow">
+  <div class="step">Request</div><span class="arrow">→</span>
+  <div class="step ex">Middleware<small>Express</small></div><span class="arrow">→</span>
+  <div class="step ne">Guards<small>may it run?</small></div><span class="arrow">→</span>
+  <div class="step ne">Interceptors<small>before</small></div><span class="arrow">→</span>
+  <div class="step ne">Pipes<small>validate input</small></div><span class="arrow">→</span>
+  <div class="step ne core">Controller<small>route method</small></div><span class="arrow">→</span>
+  <div class="step ne core">Service<small>business logic</small></div><span class="arrow">→</span>
+  <div class="step ne">Interceptors<small>after</small></div><span class="arrow">→</span>
+  <div class="step">Response</div>
+</div>
+<p class="note">If anything throws along the way, an <b>exception filter</b> turns the error into the HTTP response.</p>
+
+<h2>2. NestJS building blocks, as used in this project</h2>
+<div class="layers">
+  <div class="layer"><b>Module</b><span>Groups one feature's controllers and services, e.g. <code>modules/students</code>, <code>modules/jobs</code>. <code>app.module.ts</code> imports them all.</span></div>
+  <div class="layer"><b>Controller</b><span>Maps URLs to methods with decorators: <code>@Controller('health')</code>, <code>@Get('live')</code>, <code>@Delete('resumes/:resumeId')</code>. Thin: reads input, calls a service.</span></div>
+  <div class="layer"><b>Service (provider)</b><span>Business rules and database work, e.g. <code>StudentProfileService.deleteResume()</code>. Nest creates it once and injects it wherever it's needed.</span></div>
+  <div class="layer"><b>Dependency injection</b><span>A class lists what it needs in its constructor (<code>constructor(private dbs: DbService)</code>) and Nest supplies it. No manual <code>new</code> or import-time singletons; easy to swap in tests.</span></div>
+  <div class="layer"><b>Guard</b><span><code>AuthGuard</code> checks the JWT, <code>RateLimitGuard</code> limits requests. Registered for every route in <code>app.module.ts</code> (<code>APP_GUARD</code>); <code>@Public()</code> opts a route out.</span></div>
+  <div class="layer"><b>Pipe</b><span><code>ZodPipe</code> validates and converts the body or query against a Zod schema before the controller sees it; <code>UuidPipe</code> checks path IDs.</span></div>
+  <div class="layer"><b>Interceptor</b><span><code>EnvelopeInterceptor</code> wraps every response in the same shape; <code>IdempotencyInterceptor</code> replays the saved result of a repeated POST.</span></div>
+  <div class="layer"><b>Exception filter</b><span><code>ProblemDetailsFilter</code> turns any <code>AppError</code> into the standard JSON error, e.g. <code>409 RESUME_IN_USE</code>.</span></div>
+  <div class="layer"><b>Middleware</b><span>Still plain Express: <code>requestContextMiddleware</code>, <code>cookieParser()</code> and <code>helmet()</code> in <code>main.ts</code>.</span></div>
+</div>
+
+<h2>3. Same endpoint, both ways</h2>
+<p>A protected "delete my resume" route, validated and with a standard error format.</p>
+<div class="code-pair">
+  <div>
+    <span class="tag express">Express</span>
+<pre><code>// routes/resumes.js
+router.delete('/resumes/:id',
+  requireAuth,              // your middleware
+  validateUuid('id'),       // your middleware
+  async (req, res, next) =&gt; {
+    try {
+      await resumes.remove(req.user.id, req.params.id);
+      res.status(204).end();
+    } catch (err) {
+      next(err);            // your error handler
+    }
+  });</code></pre>
+    <p class="note">Every piece is your own convention. Fine for small apps; teams have to agree on and repeat these patterns.</p>
+  </div>
+  <div>
+    <span class="tag nest">NestJS</span>
+<pre><code>// students.controller.ts
+@Controller('students/me')
+export class StudentProfileController {
+  constructor(private readonly profiles: StudentProfileService) {}
+
+  @Delete('resumes/:resumeId')
+  @HttpCode(204)
+  delete(@CurrentActor() actor: Actor,
+         @Param('resumeId', UuidPipe) id: string) {
+    return this.profiles.deleteResume(actor, id);
+  }
+}</code></pre>
+    <p class="note">Auth comes from the global guard, validation from the pipe, errors from the filter. The method contains only the route's own logic.</p>
+  </div>
+</div>
+
+<h2>4. Side by side</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Express</th><th>NestJS</th></tr></thead>
+  <tbody>
+    <tr><td>What it is</td><td>Minimal HTTP library</td><td>Framework on top of Express (or Fastify)</td></tr>
+    <tr><td>Structure</td><td>Up to you</td><td>Modules → controllers → services</td></tr>
+    <tr><td>Sharing code</td><td>Plain imports / singletons</td><td>Dependency injection</td></tr>
+    <tr><td>Auth</td><td>Middleware you write</td><td>Guards, global or per route</td></tr>
+    <tr><td>Validation</td><td>Middleware or inside handlers</td><td>Pipes (here: Zod)</td></tr>
+    <tr><td>Errors</td><td>Error-handling middleware</td><td>Exception filters</td></tr>
+    <tr><td>Language</td><td>JavaScript or TypeScript</td><td>TypeScript-first, uses decorators</td></tr>
+    <tr><td>API docs</td><td>Add a library yourself</td><td><code>@nestjs/swagger</code> reads the decorators</td></tr>
+    <tr><td>Testing</td><td>Mock imports yourself</td><td>Testing module swaps providers</td></tr>
+    <tr><td>Learning curve</td><td>Small</td><td>Larger (more concepts)</td></tr>
+    <tr><td>Best for</td><td>Small services, quick prototypes</td><td>Larger apps and teams that need consistency</td></tr>
+  </tbody>
+</table></div>
+
+<h2>5. Why this project uses NestJS</h2>
+<div class="verdict">
+  <p>The API has 13 feature areas (students, companies, jobs, applications, files…), four user roles, and rules that must apply on every route: authentication, rate limits, input validation, the response envelope and one error format.</p>
+  <p>In NestJS each rule is written once (a guard, pipe, interceptor or filter) and applies everywhere, and each feature is a self-contained module. Express is still underneath: <code>main.ts</code> creates a <code>NestExpressApplication</code> and adds Express middleware like <code>helmet</code> and <code>cookie-parser</code> directly.</p>
+</div>
+
+</main>
+</body>
+</html>

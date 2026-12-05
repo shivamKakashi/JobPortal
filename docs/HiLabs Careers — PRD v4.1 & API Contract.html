@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiLabs Careers — PRD v4.1 &amp; API Contract</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm; }
+  :root { --blue:#006fce; --blue-soft:#ebf5ff; --ink:#18212f; --navy:#101e33; --muted:#596779; --line:#dde4ed; --canvas:#f5f7fa;
+          --green:#176c4e; --green-soft:#eaf7f0; --amber:#8b590a; --amber-soft:#fff4dc; --red:#b33232; --red-soft:#fff0ef; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); line-height: 1.55; font-size: 14px; background: #fff; }
+  .page { max-width: 1040px; margin: 0 auto; padding: 40px 32px 80px; }
+  header.cover { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 28px; }
+  .eyebrow { color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 8px 0 10px; letter-spacing: -.015em; }
+  h2 { font-size: 22px; margin: 44px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); letter-spacing: -.01em; }
+  h3 { font-size: 16px; margin: 26px 0 8px; }
+  p, li { max-width: 78ch; }
+  .muted { color: var(--muted); }
+  code { font-family: "Cascadia Code", Consolas, ui-monospace, monospace; font-size: 12.5px; background: var(--canvas); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--navy); color: #e8eef7; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); background: var(--canvas); }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
+  table.cat td:nth-child(2) { white-space: nowrap; }
+  table.cat code { background: none; padding: 0; }
+  .m { display:inline-block; min-width: 54px; text-align:center; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; }
+  .m-get { background: var(--blue-soft); color: var(--blue); } .m-post { background: var(--green-soft); color: var(--green); }
+  .m-patch, .m-put { background: var(--amber-soft); color: var(--amber); } .m-delete { background: var(--red-soft); color: var(--red); }
+  .tag { display:inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+  .tag.new { background: var(--blue-soft); color: var(--blue); } .tag.doc { background: var(--canvas); color: var(--muted); }
+  .note { border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  .note.info { background: var(--blue-soft); } .note.warn { background: var(--amber-soft); } .note.ok { background: var(--green-soft); }
+  nav.toc { columns: 2; column-gap: 32px; background: var(--canvas); border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+  nav.toc a { color: var(--ink); text-decoration: none; display: block; padding: 2px 0; break-inside: avoid; }
+  nav.toc a:hover { color: var(--blue); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display:block; font-size: 24px; font-weight: 600; }
+  .stat span { color: var(--muted); font-size: 12.5px; }
+  @media print { .page { padding: 0; max-width: none; } h2 { break-after: avoid; } h3 { break-after: avoid; } tr { break-inside: avoid; } nav.toc { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="cover">
+  <div class="eyebrow">Human Intelligence Labs · Product requirements</div>
+  <h1>HiLabs Careers — PRD v4.1 &amp; API Contract</h1>
+  <p class="muted">5 Dec 2026 · Supersedes PRD v4 (31 Oct 2026), which stays in <code>docs/</code> as history. Base path <code>/api/v1</code>.</p>
+  <div class="grid">
+    <div class="stat"><b>175</b><span>endpoints in the code (each method counted)</span></div>
+    <div class="stat"><b>117</b><span>P0: first campus drive</span></div>
+    <div class="stat"><b>46</b><span>P1: within a month (incl. flagged)</span></div>
+    <div class="stat"><b>12</b><span>P2, health and development-only</span></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s0">0. What changed in v4.1</a>
+  <a href="#s1">1. Decisions log</a>
+  <a href="#s2">2. Roles and permissions</a>
+  <a href="#s3">3. Onboarding flows</a>
+  <a href="#s4">4. Student profile and completeness</a>
+  <a href="#s5">5. Applications, qualification and notifications</a>
+  <a href="#s6">6. API conventions</a>
+  <a href="#s7">7. Endpoint catalog</a>
+  <a href="#s8">8. Detailed contracts</a>
+  <a href="#s9">9. Error code registry</a>
+  <a href="#s10">10. Settings, flags and roadmap</a>
+  <a href="#s11">11. Screens, routes and design system</a>
+</nav>
+
+<h2 id="s0">0. What changed in v4.1</h2>
+<p>v4.1 brings the PRD, the Figma file, the frontend and the backend into line. Where they disagreed, the decisions below say which one won. Nothing in v4 is removed except the corrections listed here.</p>
+<table><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody>
+<tr><td>Corrections</td><td>The catalog is now generated from the code, which settles the v4 rows that disagreed with it (bulk move is POST; the company user profile is GET and PATCH; notes are edited with PATCH). <code>INVITED_EMAIL_MISMATCH</code> is retired (never raised). The public rate limit (120 per minute per IP) is now listed. Page headers of v4 still said "PRD v3"; fixed. §3.1 of v4 still listed a <code>college</code> CSV column, which D26 had removed; the allowlist CSV columns are <code>email, firstName, lastName, rollNumber, learnerType, programCode, cohort, batchYear</code> (§3.1, §8.4).</td></tr>
+<tr><td>New endpoints (P1)</td><td>Company-wide applicant list and stage counts (§8.11a); HiLabs oversight: student directory, student profile, a student's application history and placement tracking (§7.11, §8.14); <code>GET</code> stage history of one application; <code>GET</code> reapply grants of a student.</td></tr>
+<tr><td>Documented for the first time</td><td>Built since v4 but missing from it: personal API tokens, OAuth 2.1 sign-in for AI apps, connected apps and the MCP endpoint (§7.12, §8.15, flag <code>mcp_access</code>); job copies, support messages and the development-only mailbox and storage (§7.13).</td></tr>
+<tr><td>Screens</td><td>New pages: student Interviews and Review application; company Applicants, Interview tracking, Invite recruiter and My recruiter profile; HiLabs Student directory, Student profile, Placement tracking, Learner imports, Learner allowlist and Audited override (§11).</td></tr>
+<tr><td>Design system</td><td>The Figma file is the visual source of truth: Inter, radii 6/8/12 px, 240 px sidebar, 72 px tablet rail, mobile bottom navigation (D27, §11.3).</td></tr>
+</tbody></table>
+
+<h2 id="s1">1. Decisions log</h2>
+<p>D1–D26 are unchanged from v4 and repeated here so this document stands alone. D27–D33 are new.</p>
+<table><thead><tr><th>#</th><th>Topic</th><th>Decision</th></tr></thead><tbody>
+<tr><td>D1</td><td>Recruiter approval</td><td>One stage. HiLabs HR approves the company; the Company Admin alone approves their HR.</td></tr>
+<tr><td>D2</td><td>KYC</td><td>No KYC documents.</td></tr>
+<tr><td>D2a</td><td>Light verification</td><td>HiLabs HR checks the company background before onboarding and records a checklist (website, LinkedIn page, optional GSTIN) and an internal note. No files are uploaded.</td></tr>
+<tr><td>D3</td><td>Company onboarding route</td><td>Two routes. (A) HiLabs HR sends a private link and the admin self-registers. (B) HiLabs HR creates the company and the admin only activates their account.</td></tr>
+<tr><td>D4</td><td>Profile completion</td><td>Weighted to 100%. "I have no prior experience" earns the full experience share.</td></tr>
+<tr><td>D5</td><td>Completion gating</td><td>Applying needs 50% and a clean current resume. Talent search visibility needs 80%. 100% shows a Profile Complete badge.</td></tr>
+<tr><td>D6</td><td>Experience source of truth</td><td>The experiences list is the single source; total experience is calculated, never typed. The profile keeps only the fresher/experienced choice.</td></tr>
+<tr><td>D7</td><td>HiLabs roles</td><td>MASTER_ADMIN (HiLabs Admin) provisions HiLabs HR and holds every permission; PORTAL_HR (HiLabs HR) does day-to-day operations.</td></tr>
+<tr><td>D8</td><td>Idempotency and If-Match</td><td>Resource-creating POSTs need <code>Idempotency-Key</code>; PATCH and replace-PUT on versioned resources need <code>If-Match</code> (§6).</td></tr>
+<tr><td>D9</td><td>Invitation expiry</td><td>The server sets expiry from platform settings (HR invite 7 days, company invite 14 days). HiLabs HR can extend one invitation.</td></tr>
+<tr><td>D10</td><td>Allowlist squatting</td><td>Verify first, then create. The student sets a password only after clicking the emailed link.</td></tr>
+<tr><td>D11</td><td>Email verification</td><td>Required for every account. Accepting an emailed invite counts as verified.</td></tr>
+<tr><td>D12</td><td>Company email domains</td><td>Companies may register domains. Users on a verified domain get a badge; personal emails still work. Company Admin can require HR invites to match a domain.</td></tr>
+<tr><td>D13</td><td>Qualification</td><td>Informational only. Never blocks applying, never auto-rejects. Students never see it.</td></tr>
+<tr><td>D14</td><td>Withdrawal</td><td>Allowed until HIRED. Withdrawing at OFFERED records OFFER_DECLINED.</td></tr>
+<tr><td>D15</td><td>Notifications</td><td>In-app and email for every event in §5.4, for students and companies.</td></tr>
+<tr><td>D16</td><td>Resume errors</td><td><code>409 FILE_SCAN_PENDING</code> (still scanning) and <code>422 FILE_REJECTED</code> (infected or failed).</td></tr>
+<tr><td>D17</td><td>Validation errors</td><td>400 only for unreadable requests; field problems are <code>422 VALIDATION_ERROR</code> with <code>errors[]</code>.</td></tr>
+<tr><td>D18</td><td>Cookie and JWT claims</td><td><code>SameSite=Strict</code>; claims <code>sub, role, sid, iss, aud, iat, exp, jti</code>.</td></tr>
+<tr><td>D19</td><td>AI ATS and resume parsing</td><td>P2, behind flags. Rule-based qualification stays P0.</td></tr>
+<tr><td>D20</td><td>Hosting</td><td>Frontend and API on two subdomains of one domain, so <code>SameSite=Strict</code> works without a CSRF token.</td></tr>
+<tr><td>D21</td><td>Platform scope</td><td>Closed platform: only HiLabs learners and HiLabs partner companies. Every active partner can search all discoverable students by default; HiLabs can narrow one company's view.</td></tr>
+<tr><td>D22</td><td>Contact reveal</td><td>Default SHORTLISTED; HiLabs staff can change it per company.</td></tr>
+<tr><td>D23</td><td>Reapply</td><td>Allowed 90 days after withdrawing if the job is still open. HiLabs staff can grant a one-off exception for one student and one job.</td></tr>
+<tr><td>D24</td><td>HR approval</td><td>The Company Admin picks "pre-approved" or "needs approval" for each invite; default needs approval.</td></tr>
+<tr><td>D25</td><td>Email provider</td><td>Resend behind a provider interface. Free tier while building; paid plan before the first campus drive.</td></tr>
+<tr><td>D26</td><td>Learner grouping</td><td>Learners belong to HiLabs programmes, not colleges. Learner types ENROLLED and PLACEMENT_SUPPORT. College is not a field or filter anywhere; it appears only as text on education entries.</td></tr>
+<tr><td><b>D27</b></td><td>Design source of truth <span class="tag new">v4.1</span></td><td>The Figma file decides the visual system: Inter, cards 12 px, buttons and inputs 8 px, badges 6 px radius, the Figma colour tokens, a white 240 px sidebar on desktop, a 72 px icon rail on tablet and a top bar plus bottom navigation on mobile. Screens that exist only in code get Figma frames (section "07 • Shared &amp; account").</td></tr>
+<tr><td><b>D28</b></td><td>Pages, not dialogs <span class="tag new">v4.1</span></td><td>Review application, Invite recruiter, Import learners and Audited override are full pages with their own URLs, as Figma draws them. Short confirmations stay dialogs.</td></tr>
+<tr><td><b>D29</b></td><td>HiLabs oversight is read-only <span class="tag new">v4.1</span></td><td>HiLabs HR and HiLabs Admin get a student directory, a student profile with readiness and application history, and placement tracking. HiLabs HR sees applications only at companies assigned to them; HiLabs Admin sees all. Recruiter notes, cover letters and resumes are never part of these views. Stage changes stay with the company or an audited override (D31).</td></tr>
+<tr><td><b>D30</b></td><td>Interviews are a stage, not appointments <span class="tag new">v4.1</span></td><td>Interview tracking pages (student and company) list applications at INTERVIEW. Dates, times and joining details are arranged outside the portal. No calendar data is stored.</td></tr>
+<tr><td><b>D31</b></td><td>Overrides <span class="tag new">v4.1</span></td><td>Unchanged rules (reason of 20+ characters, audited, company notified), now a page reached from the company and student pages. Application-stage overrides are HiLabs Admin only; HiLabs HR may override company status, job status and member role.</td></tr>
+<tr><td><b>D32</b></td><td>AI assistants (MCP) <span class="tag new">v4.1</span></td><td>Users may connect an AI assistant through the MCP endpoint, signing in with OAuth 2.1 or a personal API token. The assistant acts as the user and can do only what the user can do. Tokens are read-only unless "allow changes" is ticked, expire after up to 365 days (30, 90 or 365 on the settings page), are stored only as hashes, and work only on the MCP endpoint. Everything is behind the <code>mcp_access</code> flag (off by default).</td></tr>
+<tr><td><b>D33</b></td><td>Placement summary <span class="tag new">v4.1</span></td><td>Where a directory shows one stage per learner, it is the furthest stage reached (HIRED &gt; OFFERED &gt; INTERVIEW &gt; SHORTLISTED &gt; UNDER_REVIEW &gt; APPLIED &gt; REJECTED &gt; WITHDRAWN), within the companies the viewer can see.</td></tr>
+</tbody></table>
+
+<h2 id="s2">2. Roles and permissions</h2>
+<p>Five personas map to two fields: the platform role (<code>users.role</code>) and the company membership role (<code>company_memberships.role</code>).</p>
+<table><thead><tr><th>Persona</th><th>users.role</th><th>Membership role</th><th>Main jobs</th></tr></thead><tbody>
+<tr><td>HiLabs Admin</td><td>MASTER_ADMIN</td><td>—</td><td>Create and deactivate HiLabs HR, assign HR to companies, platform settings and feature flags, audit trail, overrides, company approvals.</td></tr>
+<tr><td>HiLabs HR</td><td>PORTAL_HR</td><td>—</td><td>Import learner allowlists, run the student directory and placement tracking, check company backgrounds, invite or create companies, approve/reject/suspend companies, programmes and skills.</td></tr>
+<tr><td>Company Admin</td><td>COMPANY_USER</td><td>COMPANY_ADMIN</td><td>Edit the company profile and domains, invite and approve recruiters, and everything a Company HR can do.</td></tr>
+<tr><td>Company HR</td><td>COMPANY_USER</td><td>COMPANY_HR</td><td>Own recruiter profile, create and publish jobs, review applicants, move stages, private notes, talent search, interview tracking.</td></tr>
+<tr><td>Student</td><td>STUDENT</td><td>—</td><td>Build the profile, upload resumes, save and apply to jobs, track interviews and applications, withdraw.</td></tr>
+</tbody></table>
+<table><thead><tr><th>Action</th><th>Student</th><th>Company HR</th><th>Company Admin</th><th>HiLabs HR</th><th>HiLabs Admin</th></tr></thead><tbody>
+<tr><td>Import learner allowlist</td><td></td><td></td><td></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Student directory and student profile <span class="tag new">v4.1</span></td><td></td><td></td><td></td><td>Yes; applications of assigned companies only</td><td>Yes</td></tr>
+<tr><td>Placement tracking <span class="tag new">v4.1</span></td><td></td><td></td><td></td><td>Assigned companies</td><td>All companies</td></tr>
+<tr><td>Correct enrolment, deactivate a learner, grant a reapply exception</td><td></td><td></td><td></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Invite or create a company</td><td></td><td></td><td></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Approve, reject, suspend a company</td><td></td><td></td><td></td><td>Yes (assigned)</td><td>Yes</td></tr>
+<tr><td>Invite and approve Company HR</td><td></td><td></td><td>Own company</td><td>Read-only</td><td>Override only</td></tr>
+<tr><td>Create and publish jobs</td><td></td><td>Yes</td><td>Yes</td><td></td><td>Override only</td></tr>
+<tr><td>View applicants, move stages, notes</td><td></td><td>Own company</td><td>Own company</td><td>Read-only stages, no notes</td><td>Read-only + override</td></tr>
+<tr><td>Talent search</td><td></td><td>Yes</td><td>Yes</td><td></td><td></td></tr>
+<tr><td>Create HiLabs HR accounts</td><td></td><td></td><td></td><td></td><td>Yes</td></tr>
+<tr><td>Platform settings, feature flags</td><td></td><td></td><td></td><td></td><td>Yes</td></tr>
+<tr><td>Audit trail</td><td></td><td></td><td></td><td>Assigned companies</td><td>Yes</td></tr>
+<tr><td>Audited override</td><td></td><td></td><td></td><td>Company, job, member role</td><td>All, incl. application stage</td></tr>
+<tr><td>Connect an AI assistant (MCP) <span class="tag new">v4.1</span></td><td colspan="5">Every role, for their own account, when <code>mcp_access</code> is on.</td></tr>
+</tbody></table>
+<p>HiLabs staff never edit a company's jobs or applications in normal work. An override is a separate, audited action that notifies the company.</p>
+
+<h2 id="s3">3. Onboarding flows</h2>
+<p>No account exists until its email is proven. That one rule closes allowlist squatting and covers the any-email Company Admin.</p>
+<h3>3.1 Student (allowlist, verify first)</h3>
+<ol>
+<li>HiLabs HR imports a CSV on the Learner imports page. Columns: <code>email</code> (required), <code>firstName</code>, <code>lastName</code>, <code>rollNumber</code>, <code>learnerType</code>, <code>programCode</code>, <code>cohort</code>, <code>batchYear</code>. Each row becomes an allowlist entry with status AVAILABLE. The import returns a per-row report (added, duplicate, invalid) and the page lists rows needing correction. <em>(v4.1: the old <code>college</code> column is gone, per D26.)</em></li>
+<li>The student enters their email on the signup page (<code>POST /student-registrations</code>). The response is always the same 202, so nobody can test which emails are allowlisted.</li>
+<li>If the email is AVAILABLE, the system emails a single-use link valid for 24 hours. If it is already CLAIMED, it emails "you already have an account, reset your password" instead.</li>
+<li>The student opens the link and sets password and names (<code>POST /student-registrations/complete</code>). The account is created already verified, and the entry becomes CLAIMED in the same transaction.</li>
+<li>HiLabs HR can revoke an AVAILABLE entry (REVOKED). Revoking never deletes an existing account; deactivating a student is a separate action on the student's profile page.</li>
+</ol>
+<h3>3.2 Company (two routes, one approval)</h3>
+<p><b>Route A, invite link.</b> HiLabs HR creates an invitation with the company name and contact email. The contact receives a private link (default 14 days), fills company name, website, location, optional LinkedIn and GSTIN, and their own name, email and password. If the admin email differs from the invited email, it must be verified first. The company then waits in IN_REVIEW for HiLabs HR, unless the invitation was pre-approved, in which case it becomes ACTIVE once the admin email is verified.</p>
+<p><b>Route B, HiLabs creates it.</b> HiLabs HR fills the company and admin details. The company is created ACTIVE; the admin receives an activation link, sets a password and is verified by clicking it.</p>
+<p>Company status: PENDING_ADMIN → IN_REVIEW → ACTIVE or REJECTED. ACTIVE can be SUSPENDED and reactivated. Only ACTIVE companies can publish jobs, search talent or invite recruiters. Every decision records the HiLabs user, time, checklist and reason. HiLabs Admin's "Company approvals" menu opens the companies list filtered to IN_REVIEW.</p>
+<h3>3.3 Company HR (locked email, one approval)</h3>
+<ol>
+<li>The Company Admin opens <b>Invite recruiter</b> (a page, D28), enters the email and membership role, and picks "Needs approval" (default) or "Pre-approved" (<code>POST /companies/{companyId}/hr-invitations</code>). Expiry comes from platform settings (default 7 days). The link is single-use.</li>
+<li>The recruiter opens the link, sees the company name and the locked email, and sets name, password, designation and optional phone. The email counts as verified. The membership is PENDING, or ACTIVE at once if pre-approved.</li>
+<li>For a PENDING membership the Company Admin approves (ACTIVE, with email and in-app notice) or rejects (REJECTED; the account stays without company access).</li>
+<li>Company Admins can revoke unused invitations, resend (new token; the old one dies) and deactivate members. The last active Company Admin cannot be removed or demoted.</li>
+</ol>
+<h3>3.4 Email domain policy</h3>
+<p>Companies can list email domains. HiLabs HR marks a domain verified after its check. Users on a verified domain show a "Company domain" badge; others show "Personal email". Both get the same access. With <code>restrictHrInvitesToDomains</code> on, invitations to other domains return <code>422 EMAIL_DOMAIN_NOT_ALLOWED</code>. Free-mail domains can never be registered.</p>
+<h3>3.5 HiLabs HR accounts</h3>
+<p>HiLabs Admin creates a HiLabs HR account with name and email; the HR activates it from an email link. Deactivating an HR revokes all their sessions; the system lists the companies that must be reassigned.</p>
+<h3>3.6 Learner types and programmes</h3>
+<table><thead><tr><th>learnerType</th><th>Who</th><th>programId</th><th>Typical use</th></tr></thead><tbody>
+<tr><td>ENROLLED</td><td>Enrolled in a HiLabs programme</td><td>Required</td><td>Placement drives for a programme or cohort</td></tr>
+<tr><td>PLACEMENT_SUPPORT</td><td>Not enrolled; asked HiLabs for placement help</td><td>Empty</td><td>Individual placement help</td></tr>
+</tbody></table>
+<p>A programme is a catalog entry (code, name, status ACTIVE or COMPLETED). <code>cohort</code> is a free label such as "Oct-2026"; <code>batchYear</code> is the graduation or completion year. Students cannot edit these four fields; HiLabs HR corrects them from the student's profile page (<code>PATCH /admin/students/{userId}/enrollment</code>). College or university stays as plain text on education entries, shown to recruiters but never used for filtering or eligibility.</p>
+
+<h2 id="s4">4. Student profile and completeness</h2>
+<p>Completeness is a weighted score out of 100, calculated on every read and never stored.</p>
+<table><thead><tr><th>Section</th><th>Weight</th><th>Complete when</th><th>Partial credit</th></tr></thead><tbody>
+<tr><td>Personal details</td><td>15</td><td>First name, last name, phone, headline, bio, location all filled</td><td>2.5 per field</td></tr>
+<tr><td>Education</td><td>20</td><td>At least 1 entry with institution and start date</td><td>None</td></tr>
+<tr><td>Experience</td><td>20</td><td><code>experienceLevel = FRESHER</code>, or EXPERIENCED with at least 1 entry</td><td>None</td></tr>
+<tr><td>Projects</td><td>15</td><td>At least 1 project with title and description</td><td>None</td></tr>
+<tr><td>Skills</td><td>15</td><td>At least 5 skills</td><td>3 per skill, up to 5</td></tr>
+<tr><td>Resume</td><td>10</td><td>A current resume whose file is READY and CLEAN</td><td>None</td></tr>
+<tr><td>Profile photo</td><td>5</td><td>Photo file READY and CLEAN</td><td>None</td></tr>
+</tbody></table>
+<p>The percentage is rounded down. Date of birth, certifications, job preferences and links are not scored.</p>
+<h3>4.1 What the score unlocks</h3>
+<table><thead><tr><th>Score</th><th>Label</th><th>Unlocks</th></tr></thead><tbody>
+<tr><td>0–49</td><td>Incomplete</td><td>Edit profile, browse and save jobs. Applying returns <code>422 PROFILE_INCOMPLETE</code>.</td></tr>
+<tr><td>50–79</td><td>Ready to apply</td><td>Apply (a clean current resume is also required).</td></tr>
+<tr><td>80–99</td><td>Placement ready</td><td>Also visible in talent search, if discoverable.</td></tr>
+<tr><td>100</td><td>Complete</td><td>Also a Profile Complete badge.</td></tr>
+</tbody></table>
+<p>HiLabs Admin can change the 50 and 80 thresholds. The same breakdown is shown to HiLabs staff as "Profile readiness" on the student profile page (v4.1).</p>
+<h3>4.2 Experience source of truth</h3>
+<p>The experiences list is the only place work history lives. <code>totalExperienceMonths</code> is calculated: overlapping ranges merge, a current role counts up to today, internships and apprenticeships are excluded unless a job sets <code>countInternships: true</code>, and a fresher counts as 0 for matching.</p>
+<h3>4.3 Discoverability and privacy</h3>
+<p><code>discoverable</code> defaults to true; students can turn it off and then appear only to companies they applied to. Talent search never shows email, phone or date of birth. HiLabs HR can narrow one company's view with <code>talentScope</code> (programmes, cohorts, batch years, learner types).</p>
+
+<h2 id="s5">5. Applications, qualification and notifications</h2>
+<h3>5.1 Rules</h3>
+<ul>
+<li><b>Apply preconditions:</b> job PUBLISHED and before its deadline, company ACTIVE, profile at or above the apply threshold, resume owned and READY/CLEAN, no open application to the same job, and the reapply rule. The student reviews all of this on the <b>Review application</b> page (D28) before submitting.</li>
+<li><b>Snapshot:</b> each application stores an immutable profile snapshot. Phone and date of birth are left out; contact details are read live (§5.3).</li>
+<li><b>Recruiter moves:</b> APPLIED → UNDER_REVIEW → SHORTLISTED → INTERVIEW → OFFERED → HIRED. Skipping forward is allowed, moving back is not. REJECTED is allowed from any open stage and needs a reason code.</li>
+<li><b>Terminal:</b> HIRED, REJECTED, WITHDRAWN. Only an audited HiLabs Admin override reopens them.</li>
+<li><b>Withdraw:</b> by the student, any stage before HIRED; at OFFERED the reason is OFFER_DECLINED.</li>
+<li><b>Reapply:</b> after withdrawing, once <code>reapplyCooldownDays</code> (90) have passed and the job is still open. HiLabs staff can grant an exception for one student and one job from any terminal state; it is used once and lapses after 14 days. The student profile page lists existing grants (v4.1).</li>
+<li><b>Job closed:</b> its applications stay as they are so recruiters can finish the pipeline.</li>
+<li><b>Interview stage (D30):</b> the portal records that an applicant is at INTERVIEW. Scheduling happens outside it.</li>
+</ul>
+<h3>5.2 Qualification label (informational)</h3>
+<p>On submit and whenever the job's requirements change, the system computes <code>QUALIFIED</code> (every mandatory skill and <code>minExperienceMonths</code> met) or <code>NOT_QUALIFIED</code> with reasons such as <code>MISSING_SKILL</code>. It never blocks or rejects; students never see it.</p>
+<h3>5.3 Contact reveal</h3>
+<p>Recruiters see name, headline, education, skills, projects and resume from APPLIED. Email and phone appear from <code>contactRevealStage</code> (default SHORTLISTED; per company: APPLIED, SHORTLISTED, INTERVIEW or OFFERED). Talent search never shows contact details; companies use "Invite to apply" (P1). HiLabs oversight views (§7.11) show the learner's email to HiLabs staff, who already hold it from the allowlist.</p>
+<h3>5.4 Notifications (in-app and email)</h3>
+<table><thead><tr><th>Event</th><th>Recipient</th></tr></thead><tbody>
+<tr><td>Application submitted</td><td>Student (receipt), active company members on that job</td></tr>
+<tr><td>Stage changed</td><td>Student</td></tr>
+<tr><td>Application withdrawn</td><td>Company members on that job</td></tr>
+<tr><td>Job closing in 48 h, saved but not applied</td><td>Student</td></tr>
+<tr><td>HR joined, awaiting approval</td><td>Company Admins</td></tr>
+<tr><td>HR membership approved or rejected</td><td>That HR</td></tr>
+<tr><td>Company approved, rejected or suspended</td><td>Company Admins, assigned HiLabs HR</td></tr>
+<tr><td>Company awaiting review</td><td>Assigned HiLabs HR</td></tr>
+<tr><td>File rejected by virus scan</td><td>Uploader</td></tr>
+<tr><td>Password changed, new-device login, all sessions revoked</td><td>The user (security, always on)</td></tr>
+<tr><td>Override applied</td><td>Affected company members, assigned HiLabs HR</td></tr>
+</tbody></table>
+<p>Email goes through Resend behind an <code>EmailProvider</code> interface via an outbox worker with retries. Users can turn off email per event type (P1); in-app always stays on and security emails cannot be turned off. Security emails go first when the daily quota is near.</p>
+
+<h2 id="s6">6. API conventions</h2>
+<p>Base path <code>/api/v1</code>, JSON over HTTPS, NestJS on PostgreSQL 15+. Interactive documentation is served by the API (Swagger UI) from the same OpenAPI document that generates the Postman collection.</p>
+<h3>6.1 Tokens and sessions</h3>
+<table><tbody>
+<tr><th>Access token</th><td>JWT, 10 minutes, <code>Authorization: Bearer</code>. Claims <code>sub, role, sid, iss, aud, iat, exp, jti</code>.</td></tr>
+<tr><th>Refresh token</th><td>Opaque, 30 days absolute, rotated on every <code>POST /auth/refresh</code>; SHA-256 hash stored.</td></tr>
+<tr><th>Refresh cookie</th><td><code>__Host-refresh; HttpOnly; Secure; SameSite=Strict; Path=/</code></td></tr>
+<tr><th>Reuse detection</th><td>A rotated token presented again revokes the session family: <code>401 REFRESH_TOKEN_REUSED</code> plus a security email.</td></tr>
+<tr><th>Idle timeout</th><td>The client warns at 15 minutes idle and signs out at <code>idleSessionTimeoutMinutes</code> (30); the server also refuses refresh after that idle time.</td></tr>
+<tr><th>Lockout</th><td>5 failed logins → 15 minute lock (<code>423 ACCOUNT_LOCKED</code>).</td></tr>
+<tr><th>Password</th><td>12–128 characters, checked against a breached-password list.</td></tr>
+<tr><th>Links</th><td>Email verification and activation 24 h, password reset 15 min, single use.</td></tr>
+<tr><th>API tokens <span class="tag new">v4.1</span></th><td>Personal tokens (prefix shown once) and OAuth access tokens are accepted <b>only</b> on <code>/api/v1/mcp</code>; every other route refuses them (§8.15).</td></tr>
+</tbody></table>
+<p>Serve the frontend at <code>careers.&lt;domain&gt;</code> and the API at <code>api.careers.&lt;domain&gt;</code>; CORS allows only the frontend origin, with credentials.</p>
+<h3>6.2 Envelopes</h3>
+<p>Success: <code>{ "data": ..., "meta": { "requestId", "timestamp" } }</code>. Lists add <code>meta.nextCursor</code> (null on the last page). 204 has no body. Errors are RFC 9457 <code>application/problem+json</code>: <code>type, title, status, code, detail, requestId</code>, and <code>errors[]</code> for validation.</p>
+<h3>6.3 Status code rules</h3>
+<table><tbody>
+<tr><th>400</th><td>Unreadable request: bad JSON, bad cursor, missing Idempotency-Key</td></tr>
+<tr><th>401</th><td>Not signed in, token expired or invalid</td></tr>
+<tr><th>403</th><td>Signed in but role or membership not allowed</td></tr>
+<tr><th>404</th><td>Not found, or exists but not visible to you (never reveal which). Also returned by flagged features that are off.</td></tr>
+<tr><th>409</th><td>Conflicts with current state</td></tr>
+<tr><th>410</th><td>Link or invitation expired or revoked</td></tr>
+<tr><th>412</th><td>If-Match version is stale</td></tr>
+<tr><th>422</th><td>Field validation, unknown properties, or a domain rule failed</td></tr>
+<tr><th>423</th><td>Account locked</td></tr>
+<tr><th>428</th><td>If-Match required but missing</td></tr>
+<tr><th>429</th><td>Rate limited; Retry-After set</td></tr>
+</tbody></table>
+<h3>6.4 Idempotency</h3>
+<p><code>Idempotency-Key</code> (8–128 characters) is required on every POST that creates a resource. The first response is stored 24 hours per user and key and replayed with <code>Idempotent-Replayed: true</code>. Same key, different body → <code>422 IDEMPOTENCY_KEY_REUSED</code>; same key still running → <code>409 IDEMPOTENCY_IN_PROGRESS</code>. Not required on login, refresh, logout, decisions, stage moves and withdrawals, which the state machines guard.</p>
+<h3>6.5 Optimistic concurrency</h3>
+<p>Versioned resources return a strong <code>ETag</code>: student profile, preferences, skills list, company, job, application, platform settings, company permissions. Every PATCH and replace-PUT on them needs <code>If-Match</code> (missing → 428, stale → 412). Stage moves send <code>If-Match</code> too.</p>
+<h3>6.6 Pagination, filtering, rate limits</h3>
+<p>Lists use signed opaque cursors: <code>?limit=20&amp;cursor=...</code>, limit 1–100, default 20. Repeatable filters (for example <code>stage</code>) are sent as repeated query parameters.</p>
+<table><thead><tr><th>Route group</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Login</td><td>10 per 15 min per IP + email</td></tr>
+<tr><td>Signup, resend, reset request</td><td>5 per hour per IP, 3 per hour per email</td></tr>
+<tr><td>File upload init</td><td>30 per hour per user</td></tr>
+<tr><td>Apply</td><td><code>maxApplicationsPerStudentPerDay</code> (30)</td></tr>
+<tr><td>Everything else, signed in</td><td>300 per minute per user</td></tr>
+<tr><td>Everything else, not signed in <span class="tag new">v4.1</span></td><td>120 per minute per IP</td></tr>
+<tr><td><code>POST /oauth/token</code> <span class="tag new">v4.1</span></td><td>60 per minute per IP</td></tr>
+<tr><td><code>POST /oauth/register</code> <span class="tag new">v4.1</span></td><td>20 per hour per IP</td></tr>
+</tbody></table>
+<h3>6.7 Database invariants</h3>
+<p>Every write runs in a transaction that sets <code>app.user_id</code> and <code>app.role</code>. Triggers enforce the company, membership, job and application state machines and write <code>audit_logs</code> with before and after snapshots.</p>
+
+<h2 id="s7">7. Endpoint catalog</h2>
+<p>Generated from the backend controllers on 5 Dec 2026: <b>175</b> endpoints counting each method (117 P0, 46 P1, 7 P2, 5 health or development-only). "Company member" means an active member of that company; the service checks for the Company Admin role where a write needs it. "P1 · flag" endpoints answer only when their feature flag is on.</p>
+<h3 id="s7-1">7.1 Auth and sessions</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/account-activations/{token}</code></td><td>Describe an activation link</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/account-activations/{token}</code></td><td>Activate an account</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/email-verification/confirm</code></td><td>Confirm email verification</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/email-verification/resend</code></td><td>Resend the verification email</td><td>Public</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/login</code></td><td>Sign in</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/logout</code></td><td>Sign out this session</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/logout-all</code></td><td>Sign out every session</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/auth/me</code></td><td>Current user</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/password-reset/confirm</code></td><td>Set a new password with a reset token</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/password-reset/request</code></td><td>Request a password-reset email</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/password/change</code></td><td>Change password</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/refresh</code></td><td>Rotate the refresh cookie</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/auth/sessions</code></td><td>My signed-in sessions (P1)</td><td>Signed in</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/auth/sessions/{sessionId}</code></td><td>Sign out one session (P1)</td><td>Signed in</td><td>P1</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-2">7.2 Student onboarding and allowlist</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/student-allowlist</code></td><td>List allowlist entries</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/student-allowlist</code></td><td>Add one email to the allowlist</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/student-allowlist/{entryId}/revocation</code></td><td>Revoke an AVAILABLE entry</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/student-email-imports</code></td><td>Import an allowlist CSV</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/student-email-imports/{importId}</code></td><td>Import status and per-row report</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/student-registrations</code></td><td>Request a signup link</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/student-registrations/{token}</code></td><td>Describe a signup link</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/student-registrations/complete</code></td><td>Finish signup</td><td>Public</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-3">7.3 Company onboarding (HiLabs side)</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/companies</code></td><td>List companies</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/companies</code></td><td>Create a company (Route B)</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/companies/{companyId}</code></td><td>Company detail for HiLabs</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/admin/companies/{companyId}/assignment</code></td><td>Assign a company to a HiLabs HR</td><td>HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/companies/{companyId}/domains/{domainId}/verification</code></td><td>Mark a company domain verified</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/admin/companies/{companyId}/permissions</code></td><td>Contact reveal stage and talent scope</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/companies/{companyId}/reactivation</code></td><td>Reactivate a suspended company</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/companies/{companyId}/suspension</code></td><td>Suspend a company</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/companies/{companyId}/verification-decision</code></td><td>Approve or reject a company</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/company-registration-invitations</code></td><td>List company invitations</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/company-registration-invitations</code></td><td>Invite a company (Route A)</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/company-registration-invitations/{invitationId}/extension</code></td><td>Extend a company invitation</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/company-registration-invitations/{invitationId}/revocation</code></td><td>Revoke a company invitation</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/company-registration-invitations/{token}</code></td><td>Describe a company invitation link</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/company-registrations</code></td><td>Register a company from an invitation</td><td>Public</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-4">7.4 Company team (company side)</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}</code></td><td>Company profile</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/companies/{companyId}</code></td><td>Edit company profile</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/domains</code></td><td>Company email domains</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/domains</code></td><td>Add an email domain</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/companies/{companyId}/domains/{domainId}</code></td><td>Remove an email domain</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/hr-invitations</code></td><td>HR invitations</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/hr-invitations</code></td><td>Invite HR</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/hr-invitations/{invitationId}/resend</code></td><td>Resend an HR invitation</td><td>Company member</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/hr-invitations/{invitationId}/revocation</code></td><td>Revoke an HR invitation</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/members</code></td><td>Company members</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/companies/{companyId}/members/{userId}</code></td><td>Change a member role</td><td>Company member</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/members/{userId}/deactivation</code></td><td>Deactivate a member</td><td>Company member</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/membership-requests</code></td><td>Pending membership requests</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/membership-requests/{requestId}/decision</code></td><td>Approve or reject a membership request</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/company-users/me/profile</code></td><td>My recruiter profile</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/company-users/me/profile</code></td><td>Edit my recruiter profile</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/hr-invitations/{token}</code></td><td>Describe an HR invitation</td><td>Public</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/hr-invitations/{token}/accept</code></td><td>Accept an HR invitation</td><td>Public</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-5">7.5 Files</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/files/{fileId}</code></td><td>Delete a file</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/files/{fileId}</code></td><td>File status</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/files/{fileId}/complete</code></td><td>Finish an upload</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/files/{fileId}/download</code></td><td>Signed download link (5 min)</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/files/uploads</code></td><td>Start an upload</td><td>Signed in</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-6">7.6 Student profile, resumes, applications</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/applications/{applicationId}</code></td><td>One of my applications</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/applications/{applicationId}/withdrawal</code></td><td>Withdraw</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/jobs/{jobId}/applications</code></td><td>Apply to a job</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/applications</code></td><td>My applications</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/certifications</code></td><td>List certifications</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/students/me/certifications</code></td><td>Add a certification</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/students/me/certifications/{id}</code></td><td>Delete a certification</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/students/me/certifications/{id}</code></td><td>Edit a certification</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/educations</code></td><td>List educations</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/students/me/educations</code></td><td>Add an education</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/students/me/educations/{id}</code></td><td>Delete an education</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/students/me/educations/{id}</code></td><td>Edit an education</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/experiences</code></td><td>List experiences</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/students/me/experiences</code></td><td>Add an experience</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/students/me/experiences/{id}</code></td><td>Delete an experience</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/students/me/experiences/{id}</code></td><td>Edit an experience</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/preferences</code></td><td>Job preferences</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/students/me/preferences</code></td><td>Replace job preferences</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/profile</code></td><td>My profile</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/students/me/profile</code></td><td>Edit my profile</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/profile/completion</code></td><td>Profile completion</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/projects</code></td><td>List projects</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/students/me/projects</code></td><td>Add a project</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/students/me/projects/{id}</code></td><td>Delete a project</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/students/me/projects/{id}</code></td><td>Edit a project</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/resumes</code></td><td>My resumes</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/students/me/resumes</code></td><td>Add a resume</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/students/me/resumes/{resumeId}</code></td><td>Delete a resume</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/students/me/resumes/{resumeId}/current</code></td><td>Make a resume current</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/resumes/{resumeId}/parsed</code></td><td>Parsed resume (P2)</td><td>Student</td><td>P2</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/saved-jobs</code></td><td>My saved jobs</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/students/me/saved-jobs/{jobId}</code></td><td>Unsave a job</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/students/me/saved-jobs/{jobId}</code></td><td>Save a job</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/me/skills</code></td><td>My skills</td><td>Student</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/students/me/skills</code></td><td>Replace my skills</td><td>Student</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-7">7.7 Jobs and catalog</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/programs</code></td><td>Create a program</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/admin/programs/{programId}</code></td><td>Rename a program or mark it COMPLETED</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/skills</code></td><td>Add a catalog skill</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/admin/skills/{skillId}</code></td><td>Rename or merge a skill</td><td>HiLabs HR, HiLabs Admin</td><td>P1 (merge P2)</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/jobs</code></td><td>Company's jobs</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/jobs</code></td><td>Create a job (DRAFT)</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/companies/{companyId}/jobs/{jobId}</code></td><td>Delete a draft</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/jobs/{jobId}</code></td><td>One company job</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/companies/{companyId}/jobs/{jobId}</code></td><td>Edit a job</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/jobs/{jobId}/closure</code></td><td>Close a published job</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/jobs/{jobId}/copies</code></td><td>Duplicate a job as a new draft</td><td>Company member</td><td>P2</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/jobs/{jobId}/publication</code></td><td>Publish a draft</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/jobs</code></td><td>Search open jobs</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/jobs/{jobId}</code></td><td>Job detail</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/programs</code></td><td>Program catalog</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/skills</code></td><td>Search the skill catalog</td><td>Signed in</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-8">7.8 Recruiter pipeline and talent search</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/applications</code></td><td>All of a company's applicants</td><td>Company member</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/applications/{applicationId}</code></td><td>One application</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/applications/{applicationId}/notes</code></td><td>Private notes</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/applications/{applicationId}/notes</code></td><td>Add a note</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/companies/{companyId}/applications/{applicationId}/notes/{noteId}</code></td><td>Delete my note</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/companies/{companyId}/applications/{applicationId}/notes/{noteId}</code></td><td>Edit my note</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/applications/{applicationId}/stage-transitions</code></td><td>Stage history</td><td>Company member</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/applications/{applicationId}/stage-transitions</code></td><td>Move an applicant</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/applications/stage-counts</code></td><td>Applicants per stage</td><td>Company member</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/applications/stage-transitions/bulk</code></td><td>Move many applicants (P1)</td><td>Company member</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/jobs/{jobId}/applications</code></td><td>A job's applicants</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/talent</code></td><td>Search talent</td><td>Company member</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/talent/{studentId}/job-invitations</code></td><td>Invite a student to apply (P1)</td><td>Company member</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/students/{studentId}/public-profile</code></td><td>Student public profile</td><td>Signed in</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-9">7.9 Notifications</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/notifications</code></td><td>My notifications</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/notifications/{notificationId}/read</code></td><td>Mark one read</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/notifications/preferences</code></td><td>Email preferences per event</td><td>Signed in</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/notifications/preferences</code></td><td>Change email preferences</td><td>Signed in</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/notifications/read-all</code></td><td>Mark all read</td><td>Signed in</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/notifications/unread-count</code></td><td>Unread count</td><td>Signed in</td><td>P0</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-10">7.10 HiLabs Admin and operations</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/audit-logs</code></td><td>Audit log</td><td>HiLabs Admin, HiLabs HR</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/feature-flags</code></td><td>Feature flags</td><td>HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/admin/feature-flags/{flagKey}</code></td><td>Switch a feature flag</td><td>HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/metrics</code></td><td>Dashboard counts (P2)</td><td>HiLabs Admin, HiLabs HR</td><td>P2</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/overrides</code></td><td>Override (P1)</td><td>HiLabs Admin, HiLabs HR</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/platform-settings</code></td><td>Platform settings</td><td>HiLabs Admin, HiLabs HR</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/admin/platform-settings</code></td><td>Change platform settings</td><td>HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/search-filters</code></td><td>Search filter options (P2)</td><td>HiLabs Admin</td><td>P2</td><td></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/admin/search-filters</code></td><td>Replace search filter options (P2)</td><td>HiLabs Admin</td><td>P2</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/staff</code></td><td>HiLabs staff</td><td>HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/staff</code></td><td>Create a HiLabs staff account</td><td>HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/staff/{userId}/deactivation</code></td><td>Deactivate a staff account</td><td>HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/staff/{userId}/reactivation</code></td><td>Reactivate a staff account</td><td>HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/students/{studentId}/reapply-grants</code></td><td>Allow one more application to a job</td><td>HiLabs HR, HiLabs Admin</td><td>P0</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/students/{userId}/deactivation</code></td><td>Deactivate a student</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-patch">PATCH</span></td><td><code>/admin/students/{userId}/enrollment</code></td><td>Fix program, cohort, batch year or learner type</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/admin/students/{userId}/reactivation</code></td><td>Reactivate a student</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/companies/{companyId}/support-messages</code></td><td>Messages with HiLabs</td><td>Company member</td><td>P2</td><td></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/companies/{companyId}/support-messages</code></td><td>Send a message</td><td>Company member</td><td>P2</td><td></td></tr>
+</tbody></table>
+<h3 id="s7-11">7.11 HiLabs oversight: student directory and placements (new)</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/applications</code></td><td>Placement tracking</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/applications/{applicationId}</code></td><td>One application with its stage history</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/students</code></td><td>Student directory</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/students/{studentId}</code></td><td>One student</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/students/{studentId}/applications</code></td><td>A student's applications</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/admin/students/{studentId}/reapply-grants</code></td><td>A student's reapply grants</td><td>HiLabs HR, HiLabs Admin</td><td>P1</td><td><span class="tag new">New in v4.1</span></td></tr>
+</tbody></table>
+<h3 id="s7-12">7.12 AI assistants: API tokens, OAuth and MCP</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/.well-known/oauth-authorization-server</code></td><td>—</td><td>Public</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/.well-known/oauth-protected-resource</code></td><td>—</td><td>Public</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/.well-known/oauth-protected-resource/api/v1/mcp</code></td><td>—</td><td>Public</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/auth/api-tokens</code></td><td>My API tokens</td><td>Signed in</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/auth/api-tokens</code></td><td>Create an API token</td><td>Signed in</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/auth/api-tokens/{tokenId}</code></td><td>Revoke an API token</td><td>Signed in</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/auth/connected-apps</code></td><td>My connected AI apps</td><td>Signed in</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-delete">DELETE</span></td><td><code>/auth/connected-apps/{grantId}</code></td><td>Disconnect an AI app</td><td>Signed in</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/oauth/authorize</code></td><td>Authorization endpoint</td><td>Public</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/oauth/register</code></td><td>Dynamic client registration (RFC 7591)</td><td>Public</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/oauth/requests/{requestId}</code></td><td>Connection request shown on the consent page</td><td>Signed in</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/oauth/requests/{requestId}/decision</code></td><td>Approve or deny a connection request</td><td>Signed in</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/oauth/token</code></td><td>Token endpoint</td><td>Public</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-post">POST</span></td><td><code>/mcp</code></td><td>MCP server (Streamable HTTP; GET and DELETE answer 405)</td><td>API token or OAuth</td><td>P1 · flag</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+</tbody></table>
+<h3 id="s7-13">7.13 Health and development-only</h3>
+<table class="cat"><thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Who</th><th>Priority</th><th>v4.1</th></tr></thead><tbody>
+<tr><td><span class="m m-get">GET</span></td><td><code>/dev/mailbox</code></td><td>Latest email to a test address</td><td>Public</td><td>Dev</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/health/live</code></td><td>Process is up</td><td>Public</td><td>Ops</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/health/ready</code></td><td>Database is reachable</td><td>Public</td><td>Ops</td><td></td></tr>
+<tr><td><span class="m m-get">GET</span></td><td><code>/storage/local</code></td><td>—</td><td>Public</td><td>Dev</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+<tr><td><span class="m m-put">PUT</span></td><td><code>/storage/local</code></td><td>—</td><td>Public</td><td>Dev</td><td><span class="tag doc">Built; first documented in v4.1</span></td></tr>
+</tbody></table>
+
+<h2 id="s8">8. Detailed contracts</h2>
+<p>New and changed endpoints are spelled out here; everything else follows §6 and the OpenAPI document. Envelopes are left out of the examples.</p>
+<h3>8.1 Student signup</h3>
+<pre><code>POST /student-registrations            { "email": "asha.rao@example.com" }
+→ 202 { "message": "If this email is eligible, we have sent a link to continue." }
+
+GET  /student-registrations/{token}    → 200 { "email", "firstName", "lastName", "expiresAt" }   410 LINK_EXPIRED
+POST /student-registrations/complete   (Idempotency-Key)
+     { "token", "password", "firstName", "lastName" }
+→ 201 { "accessToken", "expiresIn": 600, "user": { "id", "email", "role": "STUDENT", "emailVerified": true } }</code></pre>
+<p>Errors: <code>410 LINK_EXPIRED</code>, <code>409 ALLOWLIST_UNAVAILABLE</code>, <code>422 VALIDATION_ERROR</code>.</p>
+<h3>8.2 Account activation</h3>
+<p><code>GET /account-activations/{token}</code> → <code>{ email, name, role, companyName | null, expiresAt }</code>. <code>POST</code> with <code>{ "password" }</code> → 200 and signs in.</p>
+<h3>8.3 Sessions and passwords</h3>
+<p><code>POST /auth/logout</code> and <code>/auth/logout-all</code> → 204. <code>POST /auth/password-reset/request</code> → always 202. <code>POST /auth/password/change</code> → 204 and revokes other sessions. <code>GET /auth/sessions</code> (P1) → <code>{ sessionId, device, ip, createdAt, lastUsedAt, current }[]</code>.</p>
+<h3>8.4 Allowlist import</h3>
+<pre><code>POST /admin/student-email-imports   (Idempotency-Key)
+{ "fileId": "...", "programCode": "FSD", "cohort": "Oct-2026", "learnerType": "ENROLLED", "batchYear": 2027 }
+→ 202 { "importId": "...", "status": "PROCESSING" }
+
+GET /admin/student-email-imports/{importId}
+→ { "importId", "status": "COMPLETED", "totalRows": 420, "added": 410, "duplicates": 6, "invalid": 4,
+    "errors": [ { "row": 17, "email": "abc@", "code": "INVALID_EMAIL" } ] }</code></pre>
+<p>CSV columns: <code>email</code> (required), <code>firstName</code>, <code>lastName</code>, <code>rollNumber</code>, <code>learnerType</code>, <code>programCode</code>, <code>cohort</code>, <code>batchYear</code>. Request values are defaults; row values win. Row error codes: <code>INVALID_EMAIL</code>, <code>INVALID_LEARNER_TYPE</code>, <code>PROGRAM_REQUIRED</code>, <code>UNKNOWN_PROGRAM</code>, <code>PROGRAM_NOT_ALLOWED</code>, <code>INVALID_BATCH_YEAR</code>; whole-file failures <code>MISSING_EMAIL_COLUMN</code>, <code>UNREADABLE_FILE</code>, <code>IMPORT_FAILED</code>. Duplicates (in the file or already listed) are counted, not reported as errors. The Learner imports page offers a template with these columns.</p>
+<h3>8.5 Company onboarding</h3>
+<pre><code>POST /admin/company-registration-invitations   (Idempotency-Key)
+{ "proposedCompanyName", "contactEmail", "preApproved": false, "note" }  → 201 { "invitationId", "status": "PENDING", "expiresAt" }
+
+POST /company-registrations   (Idempotency-Key)
+{ "invitationToken", "name", "website", "location", "linkedinUrl", "gstin", "emailDomains": [],
+  "adminName", "adminEmail", "adminPassword" }  → 201 { "companyId", "status": "PENDING_ADMIN", "adminEmailVerificationRequired" }
+
+POST /admin/companies   (Route B, Idempotency-Key)  → 201 { "companyId", "status": "ACTIVE", "adminActivationSent": true }
+POST /admin/companies/{companyId}/verification-decision
+{ "decision": "APPROVED" | "REJECTED", "reason", "verificationChecklist": { ... } }  → 200</code></pre>
+<p>Decisions only from IN_REVIEW, otherwise <code>409 INVALID_TRANSITION</code>. Suspension and reactivation take <code>{ "reason" }</code>; suspension revokes members' sessions and hides the company's jobs.</p>
+<h3>8.6 Company HR</h3>
+<pre><code>POST /companies/{companyId}/hr-invitations   (Idempotency-Key)
+{ "email": "sarah@northstar.com", "membershipRole": "COMPANY_HR", "preApproved": false }
+→ 201 { "invitationId", "invitedEmail", "status": "PENDING", "expiresAt" }
+
+POST /hr-invitations/{token}/accept   (Idempotency-Key)
+{ "name", "password", "designation", "phone" }  → 201 { "membershipRequestId", "status": "PENDING" | "ACTIVE", "emailVerified": true }</code></pre>
+<p>Errors: <code>409 INVITATION_ALREADY_PENDING</code>, <code>409 ALREADY_A_MEMBER</code>, <code>422 EMAIL_DOMAIN_NOT_ALLOWED</code>, <code>403 COMPANY_NOT_ACTIVE</code>.</p>
+<h3>8.7 Files (two-phase upload)</h3>
+<table><thead><tr><th>Purpose</th><th>Types</th><th>Max</th><th>Who can download</th></tr></thead><tbody>
+<tr><td>RESUME</td><td>PDF, DOCX</td><td>10 MB</td><td>Owner; companies with an application using it; talent-search viewers if it is the current resume of a discoverable student</td></tr>
+<tr><td>PROFILE_PHOTO</td><td>JPEG, PNG, WEBP</td><td>2 MB</td><td>Owner; any company member; HiLabs staff</td></tr>
+<tr><td>COMPANY_LOGO</td><td>JPEG, PNG, WEBP, SVG (sanitised)</td><td>2 MB</td><td>Anyone signed in</td></tr>
+<tr><td>ALLOWLIST_CSV</td><td>CSV</td><td>5 MB</td><td>Uploader, HiLabs staff</td></tr>
+</tbody></table>
+<p><code>POST /files/uploads</code> → <code>{ fileId, uploadUrl, method: "PUT", headers, expiresAt }</code>; PUT the bytes; <code>POST /files/{fileId}/complete</code> → 202; poll <code>GET /files/{fileId}</code> until READY; <code>GET /files/{fileId}/download</code> → short-lived URL.</p>
+<h3>8.8 Student profile</h3>
+<p><code>PATCH /students/me/profile</code> (If-Match) accepts <code>firstName, lastName, phone, headline, bio, location, dateOfBirth, profilePhotoFileId, profileData, experienceLevel, discoverable</code>. <code>GET /students/me/profile/completion</code> returns <code>{ percentage, label, thresholds, sections[] }</code> with <code>missing[]</code> hints per section.</p>
+<h3>8.9 Jobs</h3>
+<p><code>POST /companies/{companyId}/jobs</code> creates a DRAFT with title, description, employment type, work mode, locations, openings, salary, skills (with <code>mandatory</code>), <code>minExperienceMonths</code>, <code>countInternships</code>, <code>eligibility { batchYears, programIds, learnerTypes }</code> and <code>applicationDeadline</code>. DRAFT → PUBLISHED → CLOSED (publish needs an ACTIVE company, a future deadline and at least 1 skill; jobs close at their deadline). <code>POST …/copies</code> (P2) duplicates a job as a new draft.</p>
+<h3>8.10 Applying, withdrawing and reapplying</h3>
+<p><code>POST /jobs/{jobId}/applications</code> takes <code>resumeId</code> (defaults to the current resume) and an optional <code>coverLetter</code> up to 5,000 characters. Errors: <code>422 PROFILE_INCOMPLETE</code> (with <code>missingSections</code>), <code>422 JOB_DEADLINE_PASSED</code>, <code>409 JOB_NOT_OPEN</code>, <code>409 FILE_SCAN_PENDING</code>, <code>422 FILE_REJECTED</code>, <code>409 APPLICATION_ALREADY_EXISTS</code>, <code>409 REAPPLY_COOLDOWN</code> (with <code>availableFrom</code>).</p>
+<pre><code>POST /admin/students/{studentId}/reapply-grants   (Idempotency-Key)
+{ "jobId": "...", "reason": "Withdrew by mistake during exam week" }   reason 10–1000 characters
+→ 201 { "grantId", "jobId", "expiresAt", "used": false }
+
+GET  /admin/students/{studentId}/reapply-grants   (new in v4.1)
+→ 200 [ { "grantId", "jobId", "reason", "grantedBy", "expiresAt", "used", "usedAt" } ]</code></pre>
+<p><code>POST /applications/{applicationId}/withdrawal</code> takes <code>{ reason, note }</code>; from a terminal stage → <code>409 INVALID_TRANSITION</code>.</p>
+<h3>8.11 Recruiter pipeline (one job)</h3>
+<p><code>GET /companies/{companyId}/jobs/{jobId}/applications</code>: filters <code>stage</code> (repeatable), <code>qualification</code>, <code>query</code>, <code>learnerType</code>, <code>batchYear</code>; <code>sort</code> = <code>appliedAt</code> (default), <code>qualification</code> or <code>matchScore</code> (flag <code>ai_match_score</code>). Each item: <code>id, stage, qualification, matchScore?, appliedAt, updatedAt, student { id, name, headline, learnerType, program, batchYear, totalExperienceMonths, photoUrl }</code>.</p>
+<p><code>GET /companies/{companyId}/applications/{applicationId}</code> returns the application with qualification reasons, snapshot, contact (null before the reveal stage), resume, cover letter and history, with an ETag. <code>POST …/stage-transitions</code> (If-Match) takes <code>{ toStage, reasonCode?, messageToCandidate?, notify }</code>. <code>GET …/stage-transitions</code> (v4.1) returns the same history on its own. Reject reason codes: <code>SKILLS_MISMATCH, EXPERIENCE_MISMATCH, POSITION_FILLED, INTERVIEW_NOT_CLEARED, NO_SHOW, OTHER</code>. Bulk moves (P1, flag <code>bulk_stage_moves</code>) take up to 300 IDs. Notes (up to 5,000 characters) are visible to the company only.</p>
+<h3>8.11a Applicants across all jobs <span class="tag new">New in v4.1</span></h3>
+<p>Backs the company <b>Applicants</b> and <b>Interview tracking</b> pages.</p>
+<pre><code>GET /companies/{companyId}/applications
+    ?stage=INTERVIEW&amp;stage=OFFERED   (repeatable)
+    &amp;jobId=…  &amp;qualification=QUALIFIED|NOT_QUALIFIED  &amp;query=name or programme
+    &amp;sort=appliedAt|updatedAt   (updatedAt = most recently moved first)
+    &amp;limit=1–100&amp;cursor=…
+→ 200 [ { …pipeline item (§8.11)…, "jobId": "…", "job": { "id": "…", "title": "Backend Developer Intern" } } ]
+
+GET /companies/{companyId}/applications/stage-counts?jobId=…   (jobId optional)
+→ 200 { "jobId": null, "total": 42,
+        "counts": { "APPLIED": 9, "UNDER_REVIEW": 18, "SHORTLISTED": 6, "INTERVIEW": 4,
+                    "OFFERED": 2, "HIRED": 1, "REJECTED": 2, "WITHDRAWN": 0 } }</code></pre>
+<p>Who: active members of the company (HiLabs staff read-only, as for the per-job pipeline). Errors: <code>403</code> not a member, <code>404</code> unknown company or job.</p>
+<h3>8.12 Talent search</h3>
+<p><code>GET /companies/{companyId}/talent</code>: <code>skillIds</code> (all must match), <code>programId, learnerType, cohort, batchYear, minTotalExperienceMonths, location, query</code>. Only discoverable, active students at or above the talent threshold and inside the company's <code>talentScope</code> appear. <code>GET /students/{studentId}/public-profile</code> returns the profile without email, phone or date of birth; views are logged and limited by <code>talentProfileViewsPerCompanyPerDay</code>. <code>POST …/talent/{studentId}/job-invitations</code> (P1, flag <code>invite_to_apply</code>) nudges a student to one open job.</p>
+<h3>8.13 HiLabs Admin</h3>
+<pre><code>POST  /admin/staff   { "name", "email", "role": "PORTAL_HR" }  → 201 { "userId", "status": "PENDING_ACTIVATION" }
+PUT   /admin/companies/{companyId}/assignment   { "portalHrUserId", "reason" }
+PATCH /admin/platform-settings   (If-Match)   see §10.1
+PATCH /admin/companies/{companyId}/permissions   (If-Match)
+      { "contactRevealStage": "APPLIED", "talentScope": { "batchYears": [], "programIds": [], "learnerTypes": [] }, "reason" }
+POST  /admin/overrides   (P1, Idempotency-Key)
+      { "targetType": "APPLICATION" | "COMPANY" | "MEMBERSHIP" | "JOB", "targetId", "action", "payload", "reason" }</code></pre>
+<p>Override actions: COMPANY <code>SET_STATUS</code> (<code>status</code>), APPLICATION <code>SET_STAGE</code> (<code>stage</code>, HiLabs Admin only), JOB <code>SET_STATUS</code> (<code>status</code>), MEMBERSHIP <code>SET_ROLE</code> (<code>role</code>). The reason must be at least 20 characters. The <b>Audited override</b> page shows the current state before submitting (from §8.14 for applications and the admin company endpoint for companies). <code>GET /admin/audit-logs</code> filters by actor, target, action and date; HiLabs HR sees only rows about assigned companies.</p>
+<h3>8.14 HiLabs oversight <span class="tag new">New in v4.1</span></h3>
+<p>Read-only (D29). Roles: PORTAL_HR and MASTER_ADMIN. For PORTAL_HR, every application, placement and count is limited to companies where they are the assigned HiLabs HR; learners themselves are visible in full, because HiLabs HR runs the allowlist.</p>
+<pre><code>GET /admin/students
+    ?query=name or email &amp;programId &amp;cohort &amp;batchYear &amp;learnerType &amp;status=ACTIVE|PENDING_ACTIVATION|DEACTIVATED
+    &amp;discoverable=true|false &amp;placementStage=INTERVIEW &amp;limit &amp;cursor
+→ 200 [ { "studentId", "name", "email", "status", "learnerType",
+          "program": { "programId", "code", "name" } | null, "cohort", "batchYear", "discoverable",
+          "profileCompletion": 85, "completionLabel": "PLACEMENT_READY", "applicationCount": 3,
+          "placement": { "stage": "INTERVIEW", "jobTitle", "companyName", "updatedAt" } | null,
+          "createdAt" } ]
+
+GET /admin/students/{studentId}
+→ 200 { …public profile (§8.12)…, "email", "status", "discoverable", "deactivatedAt", "lastLoginAt", "createdAt",
+        "completion": { "percentage", "label", "thresholds", "sections": [ … ] },
+        "applicationCount", "placement" }
+
+GET /admin/students/{studentId}/applications?limit&amp;cursor          newest first
+GET /admin/applications?stage=…(repeatable)&amp;companyId&amp;jobId&amp;programId&amp;cohort&amp;batchYear&amp;learnerType&amp;query&amp;limit&amp;cursor
+→ 200 [ { "id", "stage", "appliedAt", "updatedAt", "closedAt",
+          "job": { "id", "title" }, "company": { "id", "name" },
+          "student": { "id", "name", "learnerType", "program", "cohort", "batchYear" } } ]   most recently moved first
+
+GET /admin/applications/{applicationId}
+→ 200 { …as above…, "rejectionReason", "withdrawalReason",
+        "history": [ { "from", "to", "byName", "at", "reasonCode" } ] }</code></pre>
+<p><code>placement</code> follows D33. Notes, cover letters, resumes and messages to candidates are never included. Errors: <code>403</code> for other roles, <code>404</code> for unknown IDs or (PORTAL_HR) applications outside their assigned companies.</p>
+<h3>8.15 AI assistants: API tokens, OAuth and MCP <span class="tag doc">First documented in v4.1</span></h3>
+<pre><code>GET    /auth/api-tokens                 → [ { "tokenId", "name", "tokenPrefix", "allowWrites", "expiresAt", "lastUsedAt", "createdAt" } ]
+POST   /auth/api-tokens   { "name", "expiresInDays": 1–365 (default 90; the page offers 30, 90, 365), "allowWrites": false }
+       → 201 { …, "token": "&lt;prefix&gt;…" }   shown once; at most 10 active per user (409 when exceeded)
+DELETE /auth/api-tokens/{tokenId}       → 204
+
+GET    /auth/connected-apps             → apps signed in with OAuth
+DELETE /auth/connected-apps/{grantId}   → 204, revokes their tokens
+
+OAuth 2.1 (authorization code + PKCE, public clients, dynamic registration RFC 7591):
+GET  /.well-known/oauth-authorization-server
+GET  /.well-known/oauth-protected-resource[/api/v1/mcp]
+POST /oauth/register        GET /oauth/authorize  → redirects to the consent page /oauth/consent
+GET  /oauth/requests/{requestId}   POST /oauth/requests/{requestId}/decision   (signed-in user approves or denies)
+POST /oauth/token           (authorization_code and refresh_token grants; form-encoded)
+
+POST /mcp   Streamable HTTP, stateless. Authorization: Bearer &lt;API token or OAuth access token&gt;</code></pre>
+<p>The MCP server lists only the tools of the token owner's role and calls the same services as the REST API, so every rule and audit applies. Write tools need a token with <code>allowWrites</code> (OAuth: "Also allow changes" on consent). All of it answers 404 while <code>mcp_access</code> is off. Setup: <code>docs/mcp.md</code>.</p>
+
+<h2 id="s9">9. Error code registry</h2>
+<p>One code means one thing everywhere. Clients switch on <code>code</code>, never on <code>detail</code>.</p>
+<table><thead><tr><th>Code</th><th>HTTP</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>MALFORMED_REQUEST</code></td><td>400</td><td>Body is not valid JSON</td></tr>
+<tr><td><code>INVALID_CURSOR</code></td><td>400</td><td>Cursor tampered or expired</td></tr>
+<tr><td><code>IDEMPOTENCY_KEY_REQUIRED</code></td><td>400</td><td>Creating POST without the header</td></tr>
+<tr><td><code>UNAUTHENTICATED</code></td><td>401</td><td>No token, bad token or expired token; also an API token used outside /mcp</td></tr>
+<tr><td><code>INVALID_CREDENTIALS</code></td><td>401</td><td>Wrong email or password</td></tr>
+<tr><td><code>REFRESH_TOKEN_EXPIRED</code></td><td>401</td><td>Refresh session expired or idle too long</td></tr>
+<tr><td><code>REFRESH_TOKEN_REUSED</code></td><td>401</td><td>Rotated token reused; family revoked</td></tr>
+<tr><td><code>FORBIDDEN</code></td><td>403</td><td>Role or membership not allowed</td></tr>
+<tr><td><code>EMAIL_NOT_VERIFIED</code></td><td>403</td><td>Account not verified yet</td></tr>
+<tr><td><code>COMPANY_NOT_ACTIVE</code></td><td>403</td><td>Company pending, rejected or suspended</td></tr>
+<tr><td><code>NOT_FOUND</code></td><td>404</td><td>Missing, not visible, or feature flag off; resource-specific codes allowed (JOB_NOT_FOUND, APPLICATION_NOT_FOUND …)</td></tr>
+<tr><td><code>ALLOWLIST_UNAVAILABLE</code></td><td>409</td><td>Allowlist entry claimed or revoked</td></tr>
+<tr><td><code>INVITATION_ALREADY_PENDING</code></td><td>409</td><td>Same email already has an open invite</td></tr>
+<tr><td><code>ALREADY_A_MEMBER</code></td><td>409</td><td>Invitee already in this company</td></tr>
+<tr><td><code>LAST_ADMIN</code></td><td>409</td><td>Would leave the company with no active admin</td></tr>
+<tr><td><code>INVALID_TRANSITION</code></td><td>409</td><td>State machine does not allow this move</td></tr>
+<tr><td><code>APPLICATION_ALREADY_EXISTS</code></td><td>409</td><td>One open application per student per job</td></tr>
+<tr><td><code>JOB_NOT_OPEN</code></td><td>409</td><td>Job is draft or closed</td></tr>
+<tr><td><code>FILE_SCAN_PENDING</code></td><td>409</td><td>File still uploading or scanning</td></tr>
+<tr><td><code>RESUME_IN_USE</code></td><td>409</td><td>Resume is current or used by an application</td></tr>
+<tr><td><code>SKILL_ALREADY_EXISTS</code></td><td>409</td><td>Catalog name already present</td></tr>
+<tr><td><code>IDEMPOTENCY_IN_PROGRESS</code></td><td>409</td><td>Same key still being processed</td></tr>
+<tr><td><code>REAPPLY_COOLDOWN</code></td><td>409</td><td>Withdrew less than the cooldown ago; availableFrom included</td></tr>
+<tr><td><code>LINK_EXPIRED</code></td><td>410</td><td>Verification, activation, reset or invitation link expired, used or revoked</td></tr>
+<tr><td><code>ETAG_MISMATCH</code></td><td>412</td><td>Stale If-Match</td></tr>
+<tr><td><code>VALIDATION_ERROR</code></td><td>422</td><td>Field rules or unknown properties; see errors[]</td></tr>
+<tr><td><code>INVALID_DATE_RANGE</code></td><td>422</td><td>End before start, or current role with an end date</td></tr>
+<tr><td><code>PROFILE_INCOMPLETE</code></td><td>422</td><td>Below the apply threshold; missingSections included</td></tr>
+<tr><td><code>JOB_DEADLINE_PASSED</code></td><td>422</td><td>Applying after the deadline</td></tr>
+<tr><td><code>FILE_REJECTED</code></td><td>422</td><td>File infected, wrong type or wrong size</td></tr>
+<tr><td><code>FILE_PURPOSE_MISMATCH</code></td><td>422</td><td>File uploaded for another purpose</td></tr>
+<tr><td><code>EMAIL_DOMAIN_NOT_ALLOWED</code></td><td>422</td><td>Invite outside the company domains, or a free-mail domain registered</td></tr>
+<tr><td><code>IDEMPOTENCY_KEY_REUSED</code></td><td>422</td><td>Same key, different body</td></tr>
+<tr><td><code>ACCOUNT_LOCKED</code></td><td>423</td><td>Too many failed logins</td></tr>
+<tr><td><code>IF_MATCH_REQUIRED</code></td><td>428</td><td>Header missing on a versioned write</td></tr>
+<tr><td><code>RATE_LIMIT_EXCEEDED</code></td><td>429</td><td>Check Retry-After</td></tr>
+</tbody></table>
+<p>Retired: <code>INVITED_EMAIL_MISMATCH</code> (v4.1: never raised; invitation links lock the email instead), <code>INVALID_REQUEST</code>, <code>FILE_NOT_READY</code>, <code>RESUME_NOT_READY</code>, <code>INVITATION_EXPIRED</code>, <code>INVALID_EXPERIENCE_DURATION</code>.</p>
+
+<h2 id="s10">10. Settings, flags and roadmap</h2>
+<h3>10.1 Platform settings (HiLabs Admin)</h3>
+<table><thead><tr><th>Key</th><th>Default</th><th>Allowed range</th></tr></thead><tbody>
+<tr><td><code>hrInvitationTtlDays</code></td><td>7</td><td>1–30</td></tr>
+<tr><td><code>companyInvitationTtlDays</code></td><td>14</td><td>1–60</td></tr>
+<tr><td><code>applyCompletionThreshold</code></td><td>50</td><td>0–100</td></tr>
+<tr><td><code>talentSearchCompletionThreshold</code></td><td>80</td><td>0–100, not below the apply threshold</td></tr>
+<tr><td><code>maxApplicationsPerStudentPerDay</code></td><td>30</td><td>1–200</td></tr>
+<tr><td><code>talentProfileViewsPerCompanyPerDay</code></td><td>200</td><td>10–5,000</td></tr>
+<tr><td><code>idleSessionTimeoutMinutes</code></td><td>30</td><td>15–120</td></tr>
+<tr><td><code>reapplyCooldownDays</code></td><td>90</td><td>0–365</td></tr>
+</tbody></table>
+<p>Every change writes an audit row with the old and new value.</p>
+<h3>10.2 Feature flags</h3>
+<table><thead><tr><th>Flag</th><th>Turns on</th><th>Priority</th></tr></thead><tbody>
+<tr><td><code>bulk_stage_moves</code></td><td>Moving many applicants at once</td><td>P1</td></tr>
+<tr><td><code>invite_to_apply</code></td><td>Invite a talent-search result to apply</td><td>P1</td></tr>
+<tr><td><code>mcp_access</code> <span class="tag new">v4.1</span></td><td>API tokens, OAuth sign-in and the MCP endpoint (§8.15)</td><td>P1</td></tr>
+<tr><td><code>ai_match_score</code></td><td>Match score and <code>sort=matchScore</code> (skills 45, experience 20, resume relevance 25, projects 10)</td><td>P2</td></tr>
+<tr><td><code>resume_parsing</code></td><td>Parsed resume suggestions</td><td>P2</td></tr>
+<tr><td><code>support_messages</code></td><td>In-app HiLabs ↔ company messaging</td><td>P2</td></tr>
+</tbody></table>
+<h3>10.3 What ships when</h3>
+<ul>
+<li><b>P0, first campus drive:</b> all onboarding, auth and sessions, files with virus scanning, the full student profile with weighted completion, resumes, jobs, applying, the recruiter pipeline with stages and notes, rule-based qualification, talent search, notifications, HiLabs staff provisioning, assignments and settings.</li>
+<li><b>P1, about a month after:</b> session list, invitation extend/resend, domain verification, member role changes, bulk stage moves, invite-to-apply, notification preferences, audit trail, overrides, feature flags, student deactivation, enrolment correction, and in v4.1 the oversight views (§8.14), company-wide applicants and interview tracking (§8.11a) and AI assistants (§8.15).</li>
+<li><b>P2, later:</b> resume parsing, AI match score, skill merge, job duplication, admin metrics, search filter admin, support messaging.</li>
+</ul>
+
+<h2 id="s11">11. Screens, routes and design system</h2>
+<p>Every Figma design has a frontend route, and every route has a Figma frame (Desktop 1440, Tablet 768, Mobile 375). Screens marked "07" live in the Figma section "07 • Shared &amp; account" added in v4.1.</p>
+<h3>11.1 Navigation per role</h3>
+<table><thead><tr><th>Role</th><th>Menu (in order)</th><th>Mobile bottom navigation</th></tr></thead><tbody>
+<tr><td>Student</td><td>Overview, My profile, Discover jobs, My applications, Interviews, Saved jobs</td><td>First four</td></tr>
+<tr><td>Company Admin</td><td>Overview, Company, Recruiters, Jobs, Talent search, Applicants, Interviews</td><td>First four</td></tr>
+<tr><td>Company HR</td><td>Overview, Jobs, Talent search, Applicants, Interviews, My recruiter profile</td><td>First four</td></tr>
+<tr><td>HiLabs HR</td><td>Overview, Students, Placements, Companies, Programmes, Learner imports, then Company invitations and Audit trail</td><td>First four</td></tr>
+<tr><td>HiLabs Admin</td><td>Overview, Company approvals, HiLabs HR, Students, Programmes, Platform settings, Audit trail, then Placements, Learner imports and Company invitations</td><td>First four</td></tr>
+</tbody></table>
+<p>Every role also has Account settings and Sign out at the foot of the sidebar, a guidance card ("A little guidance?"), and a header with breadcrumb, search, notifications and the account menu. Items after the Figma list are pages the role can use that Figma reaches from elsewhere.</p>
+<h3>11.2 Screens and endpoints</h3>
+<table><thead><tr><th>Screen</th><th>Route</th><th>Main endpoints</th></tr></thead><tbody>
+<tr><td>Landing (07)</td><td><code>/</code></td><td>—</td></tr>
+<tr><td>Sign in, register, activation, verify email, reset password</td><td><code>/login, /register, /register/complete, /activate, /verify-email, /forgot-password, /reset-password</code></td><td>§7.1, §7.2</td></tr>
+<tr><td>Company registration, HR invitation</td><td><code>/company/register, /hr/invite</code></td><td>§7.3, §7.4</td></tr>
+<tr><td>OAuth consent (07)</td><td><code>/oauth/consent</code></td><td>§8.15</td></tr>
+<tr><td>Student overview</td><td><code>/dashboard</code></td><td>GET /students/me/profile/completion, /students/me/applications, /jobs</td></tr>
+<tr><td>My profile</td><td><code>/profile</code></td><td>§7.6</td></tr>
+<tr><td>Discover jobs, job detail, saved jobs</td><td><code>/jobs, /jobs/{jobId}, /saved</code></td><td>GET /jobs, /jobs/{jobId}</td></tr>
+<tr><td>Review application <span class="tag new">v4.1 page</span></td><td><code>/jobs/{jobId}/apply</code></td><td>POST /jobs/{jobId}/applications, GET /students/me/resumes</td></tr>
+<tr><td>My applications, application detail</td><td><code>/applications, /applications/{applicationId}</code></td><td>GET /students/me/applications, /applications/{id}</td></tr>
+<tr><td>Interviews (student) <span class="tag new">v4.1</span></td><td><code>/interviews</code></td><td>GET /students/me/applications?stage=INTERVIEW</td></tr>
+<tr><td>Company picker (07)</td><td><code>/company</code></td><td>GET /auth/me</td></tr>
+<tr><td>Company overview</td><td><code>/company/{companyId}</code></td><td>GET /companies/{c}, /companies/{c}/jobs</td></tr>
+<tr><td>Company (profile, domains)</td><td><code>/company/{companyId}/settings</code></td><td>PATCH /companies/{c}, /companies/{c}/domains</td></tr>
+<tr><td>Recruiters</td><td><code>/company/{companyId}/team</code></td><td>members, membership-requests, hr-invitations</td></tr>
+<tr><td>Invite recruiter <span class="tag new">v4.1 page</span></td><td><code>/company/{companyId}/team/invite</code></td><td>POST /companies/{c}/hr-invitations</td></tr>
+<tr><td>My recruiter profile <span class="tag new">v4.1</span></td><td><code>/company/{companyId}/profile</code></td><td>GET/PATCH /company-users/me/profile</td></tr>
+<tr><td>Jobs, new job, job detail and its pipeline</td><td><code>/company/{companyId}/jobs, …/jobs/new, …/jobs/{jobId}</code></td><td>§7.7, §8.11</td></tr>
+<tr><td>Applicants <span class="tag new">v4.1</span></td><td><code>/company/{companyId}/applicants</code></td><td>GET /companies/{c}/applications, …/stage-counts</td></tr>
+<tr><td>Interview tracking (company) <span class="tag new">v4.1</span></td><td><code>/company/{companyId}/interviews</code></td><td>GET /companies/{c}/applications?stage=INTERVIEW&amp;sort=updatedAt, POST …/stage-transitions</td></tr>
+<tr><td>Candidate</td><td><code>/company/{companyId}/applications/{applicationId}</code></td><td>GET /companies/{c}/applications/{id}, notes, stage-transitions</td></tr>
+<tr><td>Talent search, talent profile</td><td><code>/company/{companyId}/talent, …/talent/{studentId}</code></td><td>§8.12</td></tr>
+<tr><td>HiLabs overview</td><td><code>/admin</code></td><td>GET /admin/metrics, /admin/companies</td></tr>
+<tr><td>Student directory <span class="tag new">v4.1</span></td><td><code>/admin/students</code></td><td>GET /admin/students</td></tr>
+<tr><td>Student profile (HiLabs) <span class="tag new">v4.1</span></td><td><code>/admin/students/{studentId}</code></td><td>GET /admin/students/{id}, …/applications, …/reapply-grants; enrollment, deactivation, reapply-grants</td></tr>
+<tr><td>Placement tracking <span class="tag new">v4.1</span></td><td><code>/admin/placements</code></td><td>GET /admin/applications, /admin/applications/{id}</td></tr>
+<tr><td>Import learners <span class="tag new">v4.1 page</span></td><td><code>/admin/learner-imports</code></td><td>POST /files/uploads, /admin/student-email-imports</td></tr>
+<tr><td>Learner allowlist</td><td><code>/admin/allowlist</code></td><td>GET/POST /admin/student-allowlist</td></tr>
+<tr><td>Companies, company detail, new company</td><td><code>/admin/companies, /admin/companies/{companyId}, /admin/companies/new</code></td><td>§7.3</td></tr>
+<tr><td>Company invitations (07)</td><td><code>/admin/invitations</code></td><td>GET/POST /admin/company-registration-invitations</td></tr>
+<tr><td>Programmes and skills</td><td><code>/admin/catalog</code></td><td>programs, skills</td></tr>
+<tr><td>HiLabs HR (staff)</td><td><code>/admin/staff</code></td><td>/admin/staff</td></tr>
+<tr><td>Platform settings</td><td><code>/admin/settings</code></td><td>platform-settings, feature-flags, search-filters</td></tr>
+<tr><td>Audit trail</td><td><code>/admin/audit</code></td><td>GET /admin/audit-logs</td></tr>
+<tr><td>Audited override <span class="tag new">v4.1 page</span></td><td><code>/admin/overrides/new</code></td><td>POST /admin/overrides</td></tr>
+<tr><td>Notifications</td><td><code>/notifications</code></td><td>§7.9</td></tr>
+<tr><td>Account settings (07)</td><td><code>/settings</code></td><td>password, sessions, notification preferences, API tokens, connected apps</td></tr>
+</tbody></table>
+<h3>11.3 Design system (D27)</h3>
+<table><thead><tr><th>Token</th><th>Value</th><th>Token</th><th>Value</th></tr></thead><tbody>
+<tr><td>blue</td><td>#006FCE</td><td>green / greenSoft</td><td>#176C4E / #EAF7F0</td></tr>
+<tr><td>blueDark / blueSoft</td><td>#0055A3 / #EBF5FF</td><td>amber / amberSoft</td><td>#8B590A / #FFF4DC</td></tr>
+<tr><td>ink / navy</td><td>#18212F / #101E33</td><td>red / redSoft</td><td>#B33232 / #FFF0EF</td></tr>
+<tr><td>muted / border</td><td>#596779 / #DDE4ED</td><td>canvas / white</td><td>#F5F7FA / #FFFFFF</td></tr>
+</tbody></table>
+<p>Type: Inter. Radii: badges 6 px, buttons and inputs 8 px, cards and dialogs 12 px. Layout: desktop white 240 px sidebar; tablet (768–1023 px) 72 px icon rail; mobile top bar and bottom navigation, with tables shown as record cards. In code: <code>frontend/src/app/globals.css</code> (tokens) and <code>frontend/src/components/</code>; the mapping from Figma layers to code is in <code>frontend/docs/figma-to-code.html</code>.</p>
+
+<p class="muted" style="margin-top:48px">Generated from the backend controllers and this document's source on 5 Dec 2026. Earlier version: <i>HiLabs Careers — PRD v4 &amp; API Contract.pdf</i>.</p>
+</div>
+</body>
+</html>

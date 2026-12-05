@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiLabs Careers Getting Started Guide</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6470; --line: #dde2e8; --soft: #f5f7fa;
+    --accent: #1f5eff; --accent-soft: #e8efff; --code: #0f172a; --code-fg: #e2e8f0;
+    --ok: #0f7b4b; --warn: #a15c00; --bad: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 36px 20px 60px; }
+  header.cover { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 24px; }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 8px; }
+  h2 { font-size: 21px; margin: 38px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); font-size: 15px; max-width: 760px; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  ul, ol { padding-left: 22px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 600; }
+  code { font: 12.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { background: var(--code); color: var(--code-fg); padding: 12px 14px; border-radius: 6px; overflow-x: auto; font: 12.5px/1.5 ui-monospace, Consolas, monospace; margin: 10px 0; }
+  pre code { background: none; padding: 0; color: inherit; }
+  .box { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .box.warn { border-left-color: var(--warn); background: #fff6e6; }
+  .box.ok { border-left-color: var(--ok); background: #e9f7f0; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+  .tag.p0 { color: var(--ok); } .tag.p1 { color: var(--accent); } .tag.p2 { color: var(--warn); }
+  .toc { columns: 2; font-size: 13px; color: var(--muted); }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  @media print { main { max-width: none; padding: 0; } h2 { break-before: auto; } table, pre, .box { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="cover">
+  <div class="eyebrow">HiLabs Careers</div>
+  <h1>Getting Started Guide: build order, Postman test runs, and PRD check</h1>
+  <p class="lead">For an engineer starting the project from zero, and for anyone running the Postman end-to-end suite. It lists what the PRD and API contract cover, the order to build the API in, how to run the Postman suite step by step, and how to reuse one test email address across runs.</p>
+  <div class="meta">Checked against the repository on 23 Nov 2026. Source of truth: <em>HiLabs Careers, PRD v4.1 &amp; API Contract</em> (docs/HiLabs Careers — PRD v4.1 &amp; API Contract.html and .pdf; v4 kept as history).</div>
+</header>
+
+<nav class="toc">
+  <div><a href="#s1">1. Summary</a></div>
+  <div><a href="#s2">2. PRD versus the project</a></div>
+  <div><a href="#s3">3. Build order from zero</a></div>
+  <div><a href="#s4">4. Running the Postman suite</a></div>
+  <div><a href="#s5">5. Reusing one test email</a></div>
+  <div><a href="#s6">6. Troubleshooting</a></div>
+  <div><a href="#s7">7. Command cheat sheet</a></div>
+</nav>
+
+<h2 id="s1">1. Summary</h2>
+<ul>
+  <li><strong>The PRD is almost fully built.</strong> Every path in PRD section 7 has a matching route in the backend. Three endpoints differ from the PRD in method or path, one error code is defined but never used, and one default rate limit is missing from the PRD. Details are in section 2.</li>
+  <li><strong>The project has grown past the PRD in three areas</strong>, which the PRD does not describe: personal API tokens and the MCP endpoint for AI tools, OAuth sign-in for Claude.ai and ChatGPT connectors, and test-only aids (a dev mailbox and local file storage).</li>
+  <li><strong>Build order:</strong> set up the database and first admin, then build auth, then staff and settings, then catalog, onboarding, profiles, files, companies, jobs, applications, the recruiter pipeline, talent search, notifications and the admin tools. MCP and OAuth come last because they reuse everything before them.</li>
+  <li><strong>Postman:</strong> one collection of 17 folders and 169 requests runs the whole API in order. It creates its own data and removes it with one cleanup command.</li>
+  <li><strong>Reusing one test email:</strong> not automatic. Each run creates new addresses from a run id. To reuse the same address, fix the run id and clean up between runs (section 5).</li>
+</ul>
+
+<h2 id="s2">2. PRD versus the project</h2>
+
+<h3>2.1 What matches</h3>
+<p>Each path in PRD section 7 was matched against the backend controllers. The areas below match the PRD on paths, methods and the rules tested by the Postman suite:</p>
+<ul>
+  <li>Auth and sessions: login, refresh with rotation, logout, logout-all, session list, password reset and change, email verification, account activation.</li>
+  <li>Student onboarding: signup always returns 202, one-time link, completion, CSV allowlist import with a per-row report, revoke, deactivate, reactivate, programs and enrollment.</li>
+  <li>Company onboarding: both routes, invitation revoke and extend, verification decision, suspension and reactivation, domains, permissions.</li>
+  <li>Company team, jobs, applications, recruiter pipeline, notes, talent search, public profile, notifications, admin staff, assignments, platform settings, feature flags, audit log, overrides, metrics.</li>
+  <li>Rules: 12 to 128 character passwords with breach check, 5 failed logins lock for 15 minutes, 24-hour links, 15-minute password reset, 30-day session, 10-minute access token, 30-minute idle timeout, 90-day reapply cooldown, 14-day reapply grant.</li>
+  <li>Rate limits: login 10 per 15 minutes; signup 5 per hour per IP and 3 per hour per email; upload 30 per hour; apply 30 per day; everything else 300 per minute per user.</li>
+</ul>
+
+<h3>2.2 Where the PRD and the code disagree</h3>
+<p><b>Resolved in PRD v4.1 (5 Dec 2026).</b> The v4.1 catalog is generated from the controllers, so rows 1–3 now match the code; <code>INVITED_EMAIL_MISMATCH</code> was removed from both the registry and the PRD (row 4); the version is v4.1 everywhere (row 5); the public rate limit is in §6.6 (row 6). The table is kept as a record.</p>
+<table>
+  <colgroup><col style="width:4%"><col style="width:16%"><col style="width:27%"><col style="width:25%"><col style="width:28%"></colgroup>
+  <tr><th>#</th><th>Where</th><th>PRD says</th><th>Code does</th><th>Suggested fix</th></tr>
+  <tr><td>1</td><td>Bulk stage move (7.8)</td><td><code>GET /companies/{companyId}/applications/stage-transitions/bulk</code></td><td><code>POST /companies/{companyId}/applications/stage-transitions/bulk</code></td><td>Keep POST. The call changes data, so GET is wrong. Update the PRD.</td></tr>
+  <tr><td>2</td><td>Company member profile (7.4)</td><td>Lists <code>POST</code> and <code>GET</code> on <code>/company-users/me/profile</code>; the table text is garbled</td><td><code>GET</code> and <code>PATCH</code></td><td>Keep GET and PATCH, as the other profile endpoints do. Update the PRD.</td></tr>
+  <tr><td>3</td><td>Edit a note (7.8)</td><td>Lists <code>POST .../notes/{noteId}</code> (P1) and also <code>PATCH</code> on notes</td><td><code>PATCH</code> and <code>DELETE</code> on <code>.../notes/{noteId}</code></td><td>Keep PATCH. Remove the POST row from the PRD.</td></tr>
+  <tr><td>4</td><td>Error <code>INVITED_EMAIL_MISMATCH</code> (9)</td><td>Defined as 403 "Signed-in user is not the invited email"</td><td>Defined in the error registry but never thrown</td><td>Either throw it when a signed-in user accepts an invite for a different email, or remove it from the registry.</td></tr>
+  <tr><td>5</td><td>Document version</td><td>File name and title say <strong>v4</strong>; the page header and decisions log say <strong>v3</strong></td><td>n/a</td><td>Pick one version number and use it everywhere.</td></tr>
+  <tr><td>6</td><td>Public rate limit (6.6)</td><td>Not listed</td><td>Requests not signed in: 120 per minute per IP (default)</td><td>Add it to the rate-limit table in the PRD.</td></tr>
+</table>
+
+<h3>2.3 Built, but not in the PRD</h3>
+<p><b>Now documented in PRD v4.1</b> (§7.12, §7.13, §8.15 and §10.2). These existed in the code and tests before v4 described them.</p>
+<table>
+  <tr><th>Area</th><th>Routes or settings</th><th>Notes</th></tr>
+  <tr><td>Personal API tokens</td><td><code>/auth/api-tokens</code> (list, create, revoke)</td><td>Token prefix <code>hlc_pat_</code>, stored as a SHA-256 hash. 30, 90 or 365 days. At most 10 active per user. Read-only unless "Allow changes" is ticked.</td></tr>
+  <tr><td>MCP endpoint for AI tools</td><td><code>/mcp</code> (POST only)</td><td>Gated by feature flag <code>mcp_access</code> (off by default). Tools are chosen by role. Write tools appear only for tokens with "Allow changes".</td></tr>
+  <tr><td>OAuth sign-in for connectors</td><td><code>/.well-known/oauth-protected-resource</code>, <code>/.well-known/oauth-authorization-server</code>, <code>/oauth/authorize</code>, <code>/oauth/token</code> (60 per minute per IP), <code>/oauth/register</code> (20 per hour per IP), <code>/oauth/requests/{id}</code>, <code>/auth/connected-apps</code></td><td>OAuth 2.1 with PKCE, refresh rotation, reuse revokes the grant, and client metadata documents with SSRF protection. Needed by Claude.ai and ChatGPT connectors.</td></tr>
+  <tr><td>Feature flags (beyond the PRD list)</td><td><code>mcp_access</code>, <code>support_messages</code>, <code>bulk_stage_moves</code>, <code>invite_to_apply</code>, <code>resume_parsing</code>, <code>ai_match_score</code></td><td>The PRD says flags exist but does not name them. <code>resume_parsing</code> and <code>ai_match_score</code> start off (P2). <code>mcp_access</code> starts off.</td></tr>
+  <tr><td>Dev mailbox (test only)</td><td><code>GET /dev/mailbox?to=...</code></td><td>Only with <code>DEV_MAILBOX=true</code>, never in production, and only for <code>*.hilabs-careers.test</code> addresses. Returns the newest emailed token.</td></tr>
+  <tr><td>Local file storage (dev only)</td><td><code>/storage/local</code>, <code>STORAGE_PROVIDER=local</code></td><td>Keeps uploaded bytes on disk. Production uses Cloudflare R2.</td></tr>
+  <tr><td>Swagger and Postman export</td><td><code>/api/docs</code>, <code>/api/docs-json</code>; <code>npm run postman:export</code></td><td>On by default outside production. The OpenAPI document is generated from the code, so it stays in step with the routes.</td></tr>
+  <tr><td>Test cleanup</td><td><code>npm run db:cleanup-test</code></td><td>Removes data created by the Postman suite. Dry run unless <code>--yes</code> is passed.</td></tr>
+</table>
+
+<h3>2.4 Not verified</h3>
+<p>This check matched routes, error codes, rate limits, time limits, flags and settings. It did not test every business rule one by one. The Postman suite covers many rules end to end, including the 90-day cooldown, reapply grants, stale ETags, idempotency replays, qualification changes and suspension. Rules outside the suite are not confirmed. The resume parsing (OCR) and AI match score endpoints exist behind their flags, but their depth was not checked.</p>
+
+<h3>2.5 Docs in the repository</h3>
+<table>
+  <tr><th>File</th><th>Status</th></tr>
+  <tr><td>docs/database-schema.html</td><td>Current: 47 tables, including the API token and OAuth tables.</td></tr>
+  <tr><td>docs/database-schema.pdf</td><td><strong>Stale.</strong> It was made before migrations 0003 and 0004. Regenerate it from the HTML.</td></tr>
+  <tr><td>docs/architecture.html and .pdf</td><td>Made on 1 Nov. Does not cover MCP or OAuth.</td></tr>
+  <tr><td>docs/mcp.md</td><td>Current. Covers tokens, OAuth, connecting each client and the tool list.</td></tr>
+  <tr><td>docs/deployment.md, docs/docker.md and .html</td><td>Current for CI/CD and Docker.</td></tr>
+  <tr><td>backend/postman/E2E-README.md</td><td>Current. Matches the 17-folder collection. Section 4 of this guide adds the reuse method.</td></tr>
+</table>
+
+<h2 id="s3">3. Build order from zero</h2>
+<p>Build in this order. Each phase needs the one before it. Each phase ends with something you can test, and the Postman folder that covers it is listed so you can check your work as you go.</p>
+
+<div class="box">
+  <strong>Start here, not with a controller.</strong> Phase 0 has no endpoints. Without a database, migrations and a first admin, no endpoint can be tested. Then start the API with the health check, then sign in. The first real endpoint to build is <code>POST /auth/login</code>.
+</div>
+
+<table>
+  <colgroup><col style="width:7%"><col style="width:27%"><col style="width:30%"><col style="width:20%"><col style="width:16%"></colgroup>
+  <tr><th>Phase</th><th>What to build</th><th>Endpoints</th><th>Why here</th><th>Done when</th></tr>
+  <tr><td>0</td><td>Environment and database: copy <code>.env.example</code>, run migrations 0000 to 0004, create the first HiLabs Admin with the seed script.</td><td>None</td><td>Every later step needs the schema and an admin.</td><td><code>npm run db:migrate</code> succeeds, and <code>npm run seed:admin</code> creates the first HiLabs Admin.</td></tr>
+  <tr><td>1</td><td>Health and auth core: liveness and readiness, login, refresh, logout, current user, sessions.</td><td><code>/health/live</code>, <code>/health/ready</code>, <code>/auth/login</code>, <code>/auth/refresh</code>, <code>/auth/logout</code>, <code>/auth/logout-all</code>, <code>/auth/me</code>, <code>/auth/sessions</code></td><td>Every protected route needs a signed-in user, and refresh cookies need the same-site setup.</td><td>Postman 00 passes; sign-in gives an access token and a refresh cookie.</td></tr>
+  <tr><td>2</td><td>Staff and settings: create HiLabs HR accounts, activation links, password reset and change, platform settings, feature flags, audit log.</td><td><code>/admin/staff</code> (and deactivation or reactivation), <code>/account-activations/{token}</code>, <code>/auth/password-reset/*</code>, <code>/auth/password/change</code>, <code>/admin/platform-settings</code>, <code>/admin/feature-flags</code>, <code>/admin/audit-logs</code></td><td>Settings and flags are read by almost every later feature. Audit logging must exist before anything changes data.</td><td>Postman 14.7 to 14.13 and 15 pass.</td></tr>
+  <tr><td>3</td><td>Catalog: programs and skills.</td><td><code>/programs</code>, <code>/admin/programs</code>, <code>/skills</code>, <code>/admin/skills</code></td><td>Allowlist imports reference programs; profiles and jobs reference skills.</td><td>Postman 01 passes, including duplicate codes returning 409.</td></tr>
+  <tr><td>4</td><td>Files: two-phase upload with a virus-scan step and signed download links.</td><td><code>/files/uploads</code>, <code>/files/{id}/complete</code>, <code>/files/{id}</code>, <code>/files/{id}/download</code></td><td>Allowlist CSVs, resumes and photos all use it. Build it before anything that stores a file.</td><td>Postman 02.1 to 02.4 pass; an uploaded file reaches READY.</td></tr>
+  <tr><td>5</td><td>Student allowlist and signup: CSV import, allowlist list, revoke; signup request, link lookup, completion.</td><td><code>/admin/student-email-imports</code>, <code>/admin/student-allowlist</code>, <code>/student-registrations</code>, <code>/student-registrations/{token}</code>, <code>/student-registrations/complete</code></td><td>This is how students get accounts. Email must be proven before an account exists.</td><td>Postman 02.5 to 02.7 and 03 pass. Reusing a link returns 410.</td></tr>
+  <tr><td>6</td><td>Student profile: profile, completion score, education, experience, projects, certifications, skills, preferences, resumes.</td><td><code>/students/me/*</code> (see PRD 7.6)</td><td>The completion score gates applying (50) and talent search (80).</td><td>Postman 04 passes; completion shows 95 and 65 as the suite expects.</td></tr>
+  <tr><td>7</td><td>Company onboarding: route B (HiLabs creates the company), route A (invitation link), domains, verification decision, suspension, permissions.</td><td><code>/admin/companies</code>, <code>/admin/company-registration-invitations</code>, <code>/company-registrations</code>, <code>/admin/companies/{id}/*</code></td><td>Companies must be ACTIVE before they can post jobs or invite staff.</td><td>Postman 05 and 07 pass, and 16 suspends and reactivates.</td></tr>
+  <tr><td>8</td><td>Company team: members, HR invitations, membership requests, company profile, domains.</td><td><code>/companies/{id}</code>, <code>/companies/{id}/members</code>, <code>/companies/{id}/hr-invitations</code>, <code>/hr-invitations/{token}</code>, <code>/companies/{id}/membership-requests</code></td><td>Jobs and applications are scoped to company membership.</td><td>Postman 06 passes, including the last-admin rule.</td></tr>
+  <tr><td>9</td><td>Jobs: create, edit, publish, close, search, detail, saved jobs.</td><td><code>/companies/{id}/jobs</code> (and sub-routes), <code>/jobs</code>, <code>/jobs/{id}</code>, <code>/students/me/saved-jobs</code></td><td>Applications need a published job.</td><td>Postman 08 passes; a draft is invisible to students.</td></tr>
+  <tr><td>10</td><td>Applying and withdrawing: apply, list own applications, withdraw, reapply grants.</td><td><code>/jobs/{id}/applications</code>, <code>/students/me/applications</code>, <code>/applications/{id}</code>, <code>/applications/{id}/withdrawal</code>, <code>/admin/students/{id}/reapply-grants</code></td><td>Depends on profile completion, files and published jobs.</td><td>Postman 09 and 11 pass.</td></tr>
+  <tr><td>11</td><td>Recruiter pipeline: applicant list, detail, stage moves with If-Match, notes, bulk moves, qualification labels.</td><td><code>/companies/{id}/jobs/{id}/applications</code>, <code>/companies/{id}/applications/{id}</code>, <code>.../stage-transitions</code>, <code>.../notes</code>, bulk move</td><td>Contact details appear from SHORTLISTED onward, so this needs the company rules from phase 7.</td><td>Postman 10 passes; a stale ETag returns 412.</td></tr>
+  <tr><td>12</td><td>Talent search and invitations: search, public profile, invite to apply.</td><td><code>/companies/{id}/talent</code>, <code>/students/{id}/public-profile</code>, <code>/companies/{id}/talent/{id}/job-invitations</code></td><td>Needs discoverable students with completion of 80 or more.</td><td>Postman 12 passes; contact details never appear in search.</td></tr>
+  <tr><td>13</td><td>Notifications: in-app list, unread count, mark read, per-type email preferences.</td><td><code>/notifications/*</code></td><td>Built on top of the events from earlier phases. Email goes through the outbox worker.</td><td>Postman 13 passes.</td></tr>
+  <tr><td>14</td><td>Oversight: overrides, metrics, support messages, search filters.</td><td><code>/admin/overrides</code>, <code>/admin/metrics</code>, <code>/admin/search-filters</code>, <code>/companies/{id}/support-messages</code></td><td>Depends on audit logs and every write path.</td><td>Postman 14.17 to 14.19 pass.</td></tr>
+  <tr><td>15</td><td>P2 features: resume parsing, AI match score, skill rename and merge, job copies.</td><td><code>/students/me/resumes/{id}/parsed</code>, <code>/admin/skills/{id}</code>, <code>/companies/{id}/jobs/{id}/copies</code>, match score sort</td><td>Each one sits behind a flag and can ship later.</td><td>Postman 14.11 to 14.16 pass with the flags switched on.</td></tr>
+  <tr><td>16</td><td>MCP and OAuth: personal tokens, the <code>/mcp</code> endpoint, the OAuth server and connected apps.</td><td><code>/auth/api-tokens</code>, <code>/mcp</code>, <code>/oauth/*</code>, <code>/.well-known/*</code>, <code>/auth/connected-apps</code></td><td>Built last because it only calls the services already built. See <code>docs/mcp.md</code>.</td><td>Connect Claude Code with a token; <code>whoami</code> returns the user.</td></tr>
+</table>
+
+<h3>3.1 Priorities</h3>
+<p>The PRD marks each endpoint as P0 (needed for the first campus drive), P1 (within a month of launch) or P2 (later). Phases 0 to 13 cover the P0 scope, plus the P1 endpoints the Postman suite tests. Phase 14 is mostly P1 work, phase 15 is P2, and phase 16 is an addition the PRD does not mention.</p>
+<p><span class="tag p0">P0</span> first campus drive &nbsp; <span class="tag p1">P1</span> about a month after launch &nbsp; <span class="tag p2">P2</span> later, including AI scoring and parsing</p>
+
+<h3>3.2 Things that are easy to get wrong</h3>
+<ul>
+  <li><strong>Email before account.</strong> Students and companies only get an account after their email is proven. Do not create the user first and verify later.</li>
+  <li><strong>Migrations must be additive.</strong> Migrations run before the new API starts in staging and production, so the old and new code must both work during the change. Add columns first, remove them in a later release.</li>
+  <li><strong>Every write goes through a transaction</strong> that sets the acting user, so database triggers can check the rules and write the audit log.</li>
+  <li><strong>Versioned resources need ETags.</strong> Profile, company, job, application and preferences use If-Match on writes. The rule is in PRD section 6.5.</li>
+  <li><strong>Test with the dev mailbox, not with real email.</strong> Set <code>EMAIL_PROVIDER=console</code> and <code>DEV_MAILBOX=true</code> locally. Turn the mailbox off in production.</li>
+</ul>
+
+<h2 id="s4">4. Running the Postman suite</h2>
+
+<h3>4.1 Before you start</h3>
+<p>In <code>backend/.env</code> set:</p>
+<pre><code>DEV_MAILBOX=true          # lets the suite read emailed tokens
+EMAIL_PROVIDER=console    # test addresses never reach Resend</code></pre>
+<p>Start the API with <code>npm run dev</code> from <code>backend/</code>. Create a HiLabs Admin once if you have not already:</p>
+<pre><code>SEED_MASTER_ADMIN_EMAIL=admin@your-domain.com SEED_MASTER_ADMIN_NAME="Your Name" npm run seed:admin</code></pre>
+
+<h3>4.2 Import</h3>
+<ol>
+  <li>In Postman choose <strong>Import</strong> and select both files from <code>backend/postman/</code>:
+    <ul>
+      <li><code>hilabs-careers.e2e-flow.postman_collection.json</code></li>
+      <li><code>hilabs-careers.e2e.postman_environment.json</code></li>
+    </ul>
+  </li>
+  <li>Select the environment <strong>HiLabs Careers — local (E2E)</strong>.</li>
+  <li>Set <code>adminEmail</code> to your HiLabs Admin address and <code>adminPassword</code> to its password. Keep the password as a secret.</li>
+  <li>Leave <code>baseUrl</code> as <code>http://localhost:4000/api/v1</code>.</li>
+</ol>
+
+<h3>4.3 Run</h3>
+<ol>
+  <li>Open the collection and choose <strong>Run</strong> (Collection Runner).</li>
+  <li>Keep the folders in their order. Each one depends on the one before.</li>
+  <li>Start the run. It takes under a minute. Some steps wait and retry on purpose: virus scan, CSV import, and the feature-flag cache.</li>
+  <li>When it ends, check the summary for failed tests. Postman keeps going after a failed request by default, so one red row can hide the next failure. Read the summary, not only the final line.</li>
+</ol>
+
+<table>
+  <tr><th>Folder</th><th>What it checks</th></tr>
+  <tr><td>00 Setup</td><td>Health check, admin sign-in, a new run id, mailbox refuses real addresses</td></tr>
+  <tr><td>01 Catalog</td><td>Test program and six test skills; duplicates return 409</td></tr>
+  <tr><td>02 Allowlist import</td><td>CSV upload, scan, import, report (3 added, 1 duplicate, 1 invalid), filters</td></tr>
+  <tr><td>03 Student signup</td><td>Signup link from the mailbox, account creation, refresh rotation, link reuse returns 410</td></tr>
+  <tr><td>04 Student profile</td><td>ETag rules (428, 412), unknown fields (422), sections, skills, resume upload, completion 95 and 65</td></tr>
+  <tr><td>05 Company (HiLabs creates it)</td><td>Route B, activation link, company edit with If-Match, domain verification</td></tr>
+  <tr><td>06 Company HR</td><td>Invite, accept, approve, HR sign-in, last-admin protection</td></tr>
+  <tr><td>07 Company (invitation link)</td><td>Route A, review, approve, second decision returns 409</td></tr>
+  <tr><td>08 Jobs</td><td>Draft, publish, search and filters, detail, save</td></tr>
+  <tr><td>09 Applying</td><td>Apply, idempotent replay, key reuse (422), second open application (409)</td></tr>
+  <tr><td>10 Recruiter pipeline</td><td>Qualification and re-qualification, stage moves with If-Match, notes, bulk move</td></tr>
+  <tr><td>11 Withdraw and reapply</td><td>Withdraw, cooldown returns 409, HiLabs grant, reapply succeeds</td></tr>
+  <tr><td>12 Talent search</td><td>Skill filter, threshold, public profile without contact details, invite to apply</td></tr>
+  <tr><td>13 Notifications</td><td>Unread count, list, mark read, preferences, security email cannot be turned off</td></tr>
+  <tr><td>14 HiLabs admin</td><td>Test HiLabs HR, assignment, scoped audit log, settings and flags (restored after), override</td></tr>
+  <tr><td>15 Account</td><td>Sessions, password reset through the mailbox, old token signed out</td></tr>
+  <tr><td>16 Suspension</td><td>Suspend (job hidden, members signed out), reactivate</td></tr>
+</table>
+
+<div class="box">
+  <strong>What the suite changes on your database:</strong> it only creates records tagged with its run id. It reads platform settings and feature flags first and puts them back exactly as they were. Your admin account only signs in; its password and status do not change.
+</div>
+
+<h3>4.4 Clean up</h3>
+<pre><code>cd backend
+npm run db:cleanup-test            # dry run: shows what would be deleted
+npm run db:cleanup-test -- --yes   # deletes it, in one transaction</code></pre>
+<p>The cleanup removes test users (<code>*@hilabs-careers.test</code> and subdomains), companies named <code>TEST …</code>, programs coded <code>TEST…</code>, skills named <code>Test … &lt;runId&gt;</code>, and <code>test-*</code> uploads with their stored files. It keeps audit-log rows as history.</p>
+
+<h2 id="s5">5. Reusing one test email across runs</h2>
+
+<h3>5.1 Why it is not automatic</h3>
+<p>The first request (<code>00.1 Start run</code>) creates a random run id, and every email address in the suite is built from it: for example <code>student1.&lt;runId&gt;@hilabs-careers.test</code>. A new run therefore uses new addresses, which is why repeated runs work without cleanup.</p>
+<p>Reusing one address fails for two reasons:</p>
+<ul>
+  <li>A student account is created once. After step 03.4 the allowlist entry is <strong>CLAIMED</strong>. The same address then gets the "you already have an account" message, not a new link, so the mailbox step finds nothing new.</li>
+  <li>The allowlist and the users stay in the database until they are removed. The CSV import then reports the address as a duplicate.</li>
+</ul>
+<p>So to reuse an address, remove the old test data first. Cleanup does that.</p>
+
+<h3>5.2 Method: fixed run id and cleanup between runs</h3>
+<ol>
+  <li><strong>Choose a run id.</strong> Use 6 to 10 lowercase letters or digits, for example <code>qa01test</code>. The cleanup script only recognises ids in that form.</li>
+  <li><strong>Store it in the environment.</strong> Add a variable <code>fixedRunId</code> with the value <code>qa01test</code> to the environment <em>HiLabs Careers — local (E2E)</em>.</li>
+  <li><strong>Change one line in the collection.</strong> Open request <code>00.1 Start run (health)</code>, go to the <em>Scripts → Pre-request</em> tab, and change the first line to:
+<pre><code>const rid = pm.environment.get('fixedRunId') || (Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 36 ** 2).toString(36).padStart(2, '0'));</code></pre>
+    If <code>fixedRunId</code> is set, the script uses it. If it is empty, the script goes back to a random id. The rest of the script stays the same.
+  </li>
+  <li><strong>Dry-run the cleanup</strong> to see what is left from the last run:
+<pre><code>npm run db:cleanup-test</code></pre>
+  </li>
+  <li><strong>Remove it</strong> if the dry run shows anything:
+<pre><code>npm run db:cleanup-test -- --yes</code></pre>
+    This removes all test data in the database, from every earlier run, not only the current id.
+  </li>
+  <li><strong>Restart the API.</strong> The signup and password-reset limits (5 per hour per IP) are kept in memory, so a restart clears them.
+<pre><code># stop the server, then
+npm run dev</code></pre>
+  </li>
+  <li><strong>Run the collection again.</strong> The addresses are the same each time: <code>student1.qa01test@hilabs-careers.test</code>, <code>student2.qa01test@…</code>, and so on.</li>
+</ol>
+
+<div class="box ok">
+  <strong>Repeat the whole sequence for every run.</strong> Steps 5 and 6 are not optional. Without the cleanup, the signup step returns the "already have an account" message and the run fails at folder 03. Without the restart, the signup limit can block the run.
+</div>
+
+<h3>5.3 Rules to follow</h3>
+<ul>
+  <li><strong>One run at a time per run id.</strong> The mailbox returns the newest email for an address. Two runs with the same id at once would read each other's tokens.</li>
+  <li><strong>Use only <code>@hilabs-careers.test</code> addresses.</strong> The mailbox refuses any other domain, and the cleanup does not look for others.</li>
+  <li><strong>Turn off <code>fixedRunId</code> when you are done.</strong> Clear the variable, and the suite goes back to a new random id for each run.</li>
+  <li><strong>Clean up on a shared database only with the team's agreement.</strong> The cleanup removes every test record on the database, including records from other people's runs.</li>
+</ul>
+
+<h3>5.4 Using one address outside the suite</h3>
+<p>For a single manual test, for example signing up one student in the browser, the address must match an allowlist entry that is still AVAILABLE. Import it through folder 02, or add it with <code>POST /admin/student-allowlist</code>. After the test, run the cleanup so the address is free again.</p>
+
+<h2 id="s6">6. Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>Cause and fix</th></tr>
+  <tr><td>00.2 Admin signs in fails</td><td>Check <code>adminEmail</code> and <code>adminPassword</code>. Five wrong tries lock the account for 15 minutes.</td></tr>
+  <tr><td>Mailbox steps return 404 forever</td><td><code>DEV_MAILBOX=true</code> is missing, or the API was not restarted after the change.</td></tr>
+  <tr><td>429 RATE_LIMIT_EXCEEDED on signup or reset</td><td>Five signups per hour per IP. Restart the API between back-to-back runs.</td></tr>
+  <tr><td>Signup step says "already have an account"</td><td>The address was used before and not cleaned up. Run section 5.2 steps 4 and 5, then restart.</td></tr>
+  <tr><td>Import report shows the wrong counts</td><td>Old test allowlist rows still exist. Run the cleanup, then restart.</td></tr>
+  <tr><td>Completion or talent checks fail</td><td>Platform settings were changed. The defaults are apply 50 and talent search 80.</td></tr>
+  <tr><td>Bulk move or invite-to-apply shows "skipped"</td><td>The feature flag is off. The suite treats a skip as a pass.</td></tr>
+</table>
+
+<h2 id="s7">7. Command cheat sheet</h2>
+<table>
+  <tr><th>Task</th><th>Command (run in <code>backend/</code>)</th></tr>
+  <tr><td>Install packages</td><td><code>npm ci</code></td></tr>
+  <tr><td>Apply migrations</td><td><code>npm run db:migrate</code></td></tr>
+  <tr><td>Create the first HiLabs Admin</td><td><code>SEED_MASTER_ADMIN_EMAIL=… SEED_MASTER_ADMIN_NAME=… npm run seed:admin</code></td></tr>
+  <tr><td>Start the API with reload</td><td><code>npm run dev</code></td></tr>
+  <tr><td>Swagger UI</td><td>http://localhost:4000/api/docs</td></tr>
+  <tr><td>Check the API is up</td><td><code>curl http://localhost:4000/api/v1/health/live</code></td></tr>
+  <tr><td>Export the Postman collection from the code</td><td><code>npm run postman:export</code></td></tr>
+  <tr><td>Regenerate the schema document</td><td><code>npm run docs:schema</code></td></tr>
+  <tr><td>Remove test data (dry run, then delete)</td><td><code>npm run db:cleanup-test</code> then <code>npm run db:cleanup-test -- --yes</code></td></tr>
+  <tr><td>Type check, tests</td><td><code>npm run typecheck</code>, <code>npm test</code></td></tr>
+</table>
+
+</main>
+</body>
+</html>

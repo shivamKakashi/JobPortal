@@ -1,0 +1,3707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiLabs Careers Database Schema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: fixed contents rail on the left, one long reference column on the right (HiLabs logo palette). */
+  :root {
+    --bg: #ffffff; --paper: #f6f7f9; --ink: #232323; --muted: #61666d; --line: #e2e5ea;
+    --brand: #0074e5; --brand-soft: #e6f1fd; --pk: #8a5a00; --pk-soft: #fdf3dc;
+    --sans: "Roboto", system-ui, "Segoe UI", sans-serif; --mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181b; --paper: #1d2024; --ink: #e9ebee; --muted: #9aa1aa; --line: #2c3036;
+      --brand: #4ea3ff; --brand-soft: #14273d; --pk: #f0c36a; --pk-soft: #2f2615; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 var(--sans); }
+  code { font-family: var(--mono); font-size: .92em; }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); }
+  nav.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--ink); color: #fff; padding: 24px 18px 40px; }
+  nav.rail .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; margin-bottom: 22px; }
+  nav.rail .brand i { width: 18px; height: 18px; background: var(--brand); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  nav.rail ul { list-style: none; margin: 0; padding: 0; }
+  nav.rail > ul > li { margin-bottom: 14px; }
+  nav.rail > ul > li > a { color: #fff; font-weight: 500; font-size: 13px; }
+  nav.rail li ul { margin-top: 4px; padding-left: 10px; border-left: 1px solid #3b3b3b; }
+  nav.rail li ul a { color: #b9bdc3; font-size: 12px; line-height: 1.9; }
+  nav.rail li ul a:hover { color: #fff; }
+  main { padding: 48px max(16px, 4vw) 96px; max-width: 1180px; }
+  .cover { position: relative; padding: 0 0 32px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+  .cover::after { content: ""; position: absolute; top: -48px; right: calc(-1 * max(16px, 4vw)); width: 96px; height: 96px; background: var(--brand); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .eyebrow { color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+  h1 { font-size: 40px; line-height: 1.1; font-weight: 900; margin: 8px 0 12px; text-wrap: balance; }
+  .lead { color: var(--muted); font-size: 16px; max-width: 70ch; margin: 0; }
+  .stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 22px; }
+  .stats div { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .stats b { display: block; font-size: 26px; color: var(--ink); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  h2 { font-size: 24px; margin: 0 0 4px; }
+  .howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 0 0 40px; }
+  .howto div { background: var(--paper); padding: 16px 18px; border-radius: 2px; }
+  .howto h4 { margin: 0 0 6px; font-size: 13px; }
+  .howto p { margin: 0; color: var(--muted); font-size: 13px; }
+  .overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 16px 0 56px; }
+  .ov { background: var(--bg); padding: 16px 18px; }
+  .ov h4 { margin: 0 0 8px; font-size: 14px; }
+  .ov h4 a { color: var(--ink); }
+  .ov p { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
+  .group { margin-bottom: 64px; }
+  .group-head { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 14px; border-bottom: 2px solid var(--ink); margin-bottom: 8px; }
+  .group-head .num { font-family: var(--mono); font-weight: 500; color: var(--brand); font-size: 14px; padding-top: 6px; }
+  .group-head p { margin: 2px 0 0; color: var(--muted); max-width: 75ch; }
+  .table { padding: 28px 0 8px; border-bottom: 1px solid var(--line); scroll-margin-top: 12px; }
+  .table header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .table h3 { margin: 0; font-size: 18px; }
+  .table h3 code { font-size: 18px; font-weight: 500; }
+  .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .summary { margin: 6px 0 8px; max-width: 80ch; }
+  .notes { margin: 0 0 12px; padding: 10px 14px 10px 30px; background: var(--brand-soft); border-left: 3px solid var(--brand); font-size: 13px; }
+  .notes li + li { margin-top: 3px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: var(--paper); }
+  td.field { white-space: nowrap; }
+  td.field code { font-weight: 500; }
+  td.type { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  td.req { white-space: nowrap; }
+  td.def code { font-size: 11.5px; color: var(--muted); word-break: break-word; }
+  td.desc { min-width: 260px; }
+  .muted { color: var(--muted); }
+  .keys { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .key { font: 500 10px/1 var(--mono); padding: 3px 5px; border-radius: 2px; letter-spacing: .02em; }
+  .key.pk { background: var(--pk-soft); color: var(--pk); }
+  .key.unique { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+  .key.fk { background: var(--brand-soft); color: var(--brand); }
+  .refs { font-size: 12px; color: var(--muted); margin: 8px 0 12px; }
+  .refs code { font-size: 11.5px; }
+  #enums table td:first-child { white-space: nowrap; width: 1%; }
+  .val { display: inline-block; font: 11.5px/1.4 var(--mono); background: var(--paper); border: 1px solid var(--line); padding: 1px 6px; margin: 2px 2px 2px 0; border-radius: 2px; }
+  #enums tr:target td { background: var(--brand-soft); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.rail { display: none; }
+    .cover::after { display: none; }
+    h1 { font-size: 30px; }
+  }
+  @media print {
+    .layout { grid-template-columns: 1fr; }
+    nav.rail, .cover::after { display: none; }
+    main { padding: 0; max-width: none; }
+    body { font-size: 11px; }
+    .table { break-inside: auto; }
+    .table header, .summary, .notes { break-after: avoid; }
+    tr { break-inside: avoid; }
+    .group { break-before: page; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="rail" aria-label="Tables">
+  <div class="brand"><i></i>HiLabs Careers</div>
+  <ul><li><a href="#g-identity">Accounts and sign-in</a><ul><li><a href="#t-users"><code>users</code></a></li><li><a href="#t-refresh_sessions"><code>refresh_sessions</code></a></li><li><a href="#t-refresh_tokens"><code>refresh_tokens</code></a></li><li><a href="#t-api_tokens"><code>api_tokens</code></a></li><li><a href="#t-oauth_clients"><code>oauth_clients</code></a></li><li><a href="#t-oauth_authorization_requests"><code>oauth_authorization_requests</code></a></li><li><a href="#t-oauth_grants"><code>oauth_grants</code></a></li><li><a href="#t-oauth_tokens"><code>oauth_tokens</code></a></li><li><a href="#t-one_time_tokens"><code>one_time_tokens</code></a></li></ul></li><li><a href="#g-files">Files</a><ul><li><a href="#t-files"><code>files</code></a></li></ul></li><li><a href="#g-admission">Student admission</a><ul><li><a href="#t-programs"><code>programs</code></a></li><li><a href="#t-student_email_imports"><code>student_email_imports</code></a></li><li><a href="#t-student_allowlist_entries"><code>student_allowlist_entries</code></a></li></ul></li><li><a href="#g-students">Student profiles</a><ul><li><a href="#t-student_profiles"><code>student_profiles</code></a></li><li><a href="#t-student_educations"><code>student_educations</code></a></li><li><a href="#t-student_experiences"><code>student_experiences</code></a></li><li><a href="#t-student_projects"><code>student_projects</code></a></li><li><a href="#t-student_certifications"><code>student_certifications</code></a></li><li><a href="#t-skills"><code>skills</code></a></li><li><a href="#t-student_skills"><code>student_skills</code></a></li><li><a href="#t-student_preferences"><code>student_preferences</code></a></li><li><a href="#t-student_resumes"><code>student_resumes</code></a></li><li><a href="#t-resume_parses"><code>resume_parses</code></a></li></ul></li><li><a href="#g-companies">Companies and recruiters</a><ul><li><a href="#t-company_registration_invitations"><code>company_registration_invitations</code></a></li><li><a href="#t-companies"><code>companies</code></a></li><li><a href="#t-company_domains"><code>company_domains</code></a></li><li><a href="#t-hr_invitations"><code>hr_invitations</code></a></li><li><a href="#t-company_memberships"><code>company_memberships</code></a></li><li><a href="#t-company_user_profiles"><code>company_user_profiles</code></a></li></ul></li><li><a href="#g-jobs">Jobs and applications</a><ul><li><a href="#t-jobs"><code>jobs</code></a></li><li><a href="#t-job_skills"><code>job_skills</code></a></li><li><a href="#t-saved_jobs"><code>saved_jobs</code></a></li><li><a href="#t-job_invitations"><code>job_invitations</code></a></li><li><a href="#t-reapply_grants"><code>reapply_grants</code></a></li><li><a href="#t-applications"><code>applications</code></a></li><li><a href="#t-application_stage_history"><code>application_stage_history</code></a></li><li><a href="#t-application_notes"><code>application_notes</code></a></li><li><a href="#t-talent_profile_views"><code>talent_profile_views</code></a></li></ul></li><li><a href="#g-messaging">Notifications and email</a><ul><li><a href="#t-notifications"><code>notifications</code></a></li><li><a href="#t-notification_preferences"><code>notification_preferences</code></a></li><li><a href="#t-email_outbox"><code>email_outbox</code></a></li><li><a href="#t-support_messages"><code>support_messages</code></a></li></ul></li><li><a href="#g-platform">Platform and administration</a><ul><li><a href="#t-platform_settings"><code>platform_settings</code></a></li><li><a href="#t-feature_flags"><code>feature_flags</code></a></li><li><a href="#t-search_filters"><code>search_filters</code></a></li><li><a href="#t-audit_logs"><code>audit_logs</code></a></li><li><a href="#t-idempotency_keys"><code>idempotency_keys</code></a></li></ul></li><li><a href="#enums">Value lists (enums)</a></li></ul>
+</nav>
+<main>
+  <section class="cover">
+    <div class="eyebrow">Database reference</div>
+    <h1>HiLabs Careers database schema</h1>
+    <p class="lead">Every table in the HiLabs Careers PostgreSQL database (hosted on Supabase), what it stores, and every field it contains. Generated from the backend's Drizzle schema, so it matches the code.</p>
+    <div class="stats">
+      <div><b>47</b>tables</div>
+      <div><b>485</b>fields</div>
+      <div><b>29</b>value lists</div>
+      <div><b>8</b>areas</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How to read this</h2>
+    <div class="howto">
+      <div><h4>Field names</h4><p>Shown as they are in the database (snake_case). The backend code uses the camelCase form, e.g. <code>created_at</code> is <code>createdAt</code>.</p></div>
+      <div><h4>Keys</h4><p><span class="key pk">PK</span> primary key, <span class="key fk">→ table</span> links to a row in another table, <span class="key unique">UNIQUE</span> no two rows can share the value.</p></div>
+      <div><h4>Types</h4><p><code>uuid</code> ID · <code>text</code> any text · <code>timestamp with time zone</code> date and time · <code>jsonb</code> structured data · <code>[]</code> a list. Blue types are fixed value lists, explained at the end.</p></div>
+      <div><h4>Files and passwords</h4><p>Uploaded files are not in the database; the <code>files</code> table holds their details and storage path. Passwords and emailed tokens are stored only as hashes.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Overview</h2>
+    <div class="overview"><div class="ov"><h4><a href="#g-identity">Accounts and sign-in</a></h4><p><a href="#t-users"><code>users</code></a> <a href="#t-refresh_sessions"><code>refresh_sessions</code></a> <a href="#t-refresh_tokens"><code>refresh_tokens</code></a> <a href="#t-api_tokens"><code>api_tokens</code></a> <a href="#t-oauth_clients"><code>oauth_clients</code></a> <a href="#t-oauth_authorization_requests"><code>oauth_authorization_requests</code></a> <a href="#t-oauth_grants"><code>oauth_grants</code></a> <a href="#t-oauth_tokens"><code>oauth_tokens</code></a> <a href="#t-one_time_tokens"><code>one_time_tokens</code></a></p></div><div class="ov"><h4><a href="#g-files">Files</a></h4><p><a href="#t-files"><code>files</code></a></p></div><div class="ov"><h4><a href="#g-admission">Student admission</a></h4><p><a href="#t-programs"><code>programs</code></a> <a href="#t-student_email_imports"><code>student_email_imports</code></a> <a href="#t-student_allowlist_entries"><code>student_allowlist_entries</code></a></p></div><div class="ov"><h4><a href="#g-students">Student profiles</a></h4><p><a href="#t-student_profiles"><code>student_profiles</code></a> <a href="#t-student_educations"><code>student_educations</code></a> <a href="#t-student_experiences"><code>student_experiences</code></a> <a href="#t-student_projects"><code>student_projects</code></a> <a href="#t-student_certifications"><code>student_certifications</code></a> <a href="#t-skills"><code>skills</code></a> <a href="#t-student_skills"><code>student_skills</code></a> <a href="#t-student_preferences"><code>student_preferences</code></a> <a href="#t-student_resumes"><code>student_resumes</code></a> <a href="#t-resume_parses"><code>resume_parses</code></a></p></div><div class="ov"><h4><a href="#g-companies">Companies and recruiters</a></h4><p><a href="#t-company_registration_invitations"><code>company_registration_invitations</code></a> <a href="#t-companies"><code>companies</code></a> <a href="#t-company_domains"><code>company_domains</code></a> <a href="#t-hr_invitations"><code>hr_invitations</code></a> <a href="#t-company_memberships"><code>company_memberships</code></a> <a href="#t-company_user_profiles"><code>company_user_profiles</code></a></p></div><div class="ov"><h4><a href="#g-jobs">Jobs and applications</a></h4><p><a href="#t-jobs"><code>jobs</code></a> <a href="#t-job_skills"><code>job_skills</code></a> <a href="#t-saved_jobs"><code>saved_jobs</code></a> <a href="#t-job_invitations"><code>job_invitations</code></a> <a href="#t-reapply_grants"><code>reapply_grants</code></a> <a href="#t-applications"><code>applications</code></a> <a href="#t-application_stage_history"><code>application_stage_history</code></a> <a href="#t-application_notes"><code>application_notes</code></a> <a href="#t-talent_profile_views"><code>talent_profile_views</code></a></p></div><div class="ov"><h4><a href="#g-messaging">Notifications and email</a></h4><p><a href="#t-notifications"><code>notifications</code></a> <a href="#t-notification_preferences"><code>notification_preferences</code></a> <a href="#t-email_outbox"><code>email_outbox</code></a> <a href="#t-support_messages"><code>support_messages</code></a></p></div><div class="ov"><h4><a href="#g-platform">Platform and administration</a></h4><p><a href="#t-platform_settings"><code>platform_settings</code></a> <a href="#t-feature_flags"><code>feature_flags</code></a> <a href="#t-search_filters"><code>search_filters</code></a> <a href="#t-audit_logs"><code>audit_logs</code></a> <a href="#t-idempotency_keys"><code>idempotency_keys</code></a></p></div></div>
+  </section>
+
+  
+<section class="group" id="g-identity">
+  <div class="group-head"><span class="num">01</span><div><h2>Accounts and sign-in</h2><p>Every person who can sign in, plus the records that keep them signed in and the one-time links sent by email.</p></div></div>
+  
+<section class="table" id="t-users">
+  <header>
+    <h3><code>users</code></h3>
+    <span class="count">14 fields</span>
+  </header>
+  <p class="summary">Every account: students, recruiters, HiLabs HR and HiLabs Admin. The role column decides what the person can do.</p>
+  <ul class="notes"><li>Emails are stored in lowercase.</li><li>An ACTIVE user must have a password.</li><li>A student row is created only after the student proves they own the email.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>email</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Sign-in email address. Unique, lowercase.</td>
+    </tr><tr>
+      <td class="field"><code>password_hash</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Argon2 hash of the password. Empty until the account is activated. The real password is never stored.</td>
+    </tr><tr>
+      <td class="field"><code>role</code></td>
+      <td class="type"><a href="#e-user_role">user_role</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">What kind of user this is.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-user_status">user_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING_ACTIVATION</code></td>
+      <td class="desc">PENDING_ACTIVATION until a password is set, then ACTIVE. DEACTIVATED users cannot sign in.</td>
+    </tr><tr>
+      <td class="field"><code>name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Display name.</td>
+    </tr><tr>
+      <td class="field"><code>email_verified_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the user proved they own the email.</td>
+    </tr><tr>
+      <td class="field"><code>failed_login_count</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>0</code></td>
+      <td class="desc">Wrong-password attempts in a row. Reset on a successful sign-in.</td>
+    </tr><tr>
+      <td class="field"><code>locked_until</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Sign-in is blocked until this time after too many wrong passwords.</td>
+    </tr><tr>
+      <td class="field"><code>last_login_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Most recent successful sign-in.</td>
+    </tr><tr>
+      <td class="field"><code>password_changed_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the password was last set or changed.</td>
+    </tr><tr>
+      <td class="field"><code>deactivated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the account was deactivated.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-api_tokens"><code>api_tokens</code></a>, <a href="#t-application_notes"><code>application_notes</code></a>, <a href="#t-application_stage_history"><code>application_stage_history</code></a>, <a href="#t-applications"><code>applications</code></a>, <a href="#t-companies"><code>companies</code></a>, <a href="#t-company_domains"><code>company_domains</code></a>, <a href="#t-company_memberships"><code>company_memberships</code></a>, <a href="#t-company_registration_invitations"><code>company_registration_invitations</code></a>, <a href="#t-company_user_profiles"><code>company_user_profiles</code></a>, <a href="#t-email_outbox"><code>email_outbox</code></a>, <a href="#t-feature_flags"><code>feature_flags</code></a>, <a href="#t-files"><code>files</code></a>, <a href="#t-hr_invitations"><code>hr_invitations</code></a>, <a href="#t-job_invitations"><code>job_invitations</code></a>, <a href="#t-jobs"><code>jobs</code></a>, <a href="#t-notification_preferences"><code>notification_preferences</code></a>, <a href="#t-notifications"><code>notifications</code></a>, <a href="#t-oauth_authorization_requests"><code>oauth_authorization_requests</code></a>, <a href="#t-oauth_grants"><code>oauth_grants</code></a>, <a href="#t-one_time_tokens"><code>one_time_tokens</code></a>, <a href="#t-platform_settings"><code>platform_settings</code></a>, <a href="#t-programs"><code>programs</code></a>, <a href="#t-reapply_grants"><code>reapply_grants</code></a>, <a href="#t-refresh_sessions"><code>refresh_sessions</code></a>, <a href="#t-saved_jobs"><code>saved_jobs</code></a>, <a href="#t-search_filters"><code>search_filters</code></a>, <a href="#t-skills"><code>skills</code></a>, <a href="#t-student_allowlist_entries"><code>student_allowlist_entries</code></a>, <a href="#t-student_certifications"><code>student_certifications</code></a>, <a href="#t-student_educations"><code>student_educations</code></a>, <a href="#t-student_email_imports"><code>student_email_imports</code></a>, <a href="#t-student_experiences"><code>student_experiences</code></a>, <a href="#t-student_preferences"><code>student_preferences</code></a>, <a href="#t-student_profiles"><code>student_profiles</code></a>, <a href="#t-student_projects"><code>student_projects</code></a>, <a href="#t-student_resumes"><code>student_resumes</code></a>, <a href="#t-student_skills"><code>student_skills</code></a>, <a href="#t-support_messages"><code>support_messages</code></a>, <a href="#t-talent_profile_views"><code>talent_profile_views</code></a></p>
+</section>
+<section class="table" id="t-refresh_sessions">
+  <header>
+    <h3><code>refresh_sessions</code></h3>
+    <span class="count">9 fields</span>
+  </header>
+  <p class="summary">One row per signed-in device or browser. Shown to the user under Settings → Sessions, where they can sign a device out.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Session ID. Carried inside the access token as the &quot;sid&quot; claim.</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>user_agent</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Browser and device the session was started from.</td>
+    </tr><tr>
+      <td class="field"><code>ip</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">IP address at sign-in.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>last_used_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">Last time this session refreshed its access token.</td>
+    </tr><tr>
+      <td class="field"><code>absolute_expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Hard end of the session, however active it is.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the session was signed out or revoked.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Why: sign-out, password change, suspected token theft, and so on.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-refresh_tokens"><code>refresh_tokens</code></a></p>
+</section>
+<section class="table" id="t-refresh_tokens">
+  <header>
+    <h3><code>refresh_tokens</code></h3>
+    <span class="count">5 fields</span>
+  </header>
+  <p class="summary">Every refresh token ever issued for a session, stored only as a SHA-256 hash. Each refresh replaces the token.</p>
+  <ul class="notes"><li>If an already-replaced token is used again, it was probably stolen, and the whole session is revoked.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>session_id</code><div class="keys"><a class="key fk" href="#t-refresh_sessions" title="Links to refresh_sessions">→ refresh_sessions</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Session this token belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>token_hash</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">SHA-256 hash of the token in the browser cookie.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>rotated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When this token was swapped for a newer one. Set means it must not be used again.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-api_tokens">
+  <header>
+    <h3><code>api_tokens</code></h3>
+    <span class="count">10 fields</span>
+  </header>
+  <p class="summary">Personal access tokens that let an AI tool (Claude, Codex, Antigravity and others) act as the user over MCP. Created under Settings → AI assistants.</p>
+  <ul class="notes"><li>Only the SHA-256 hash is stored. The raw token is shown once, when it is created.</li><li>A token works only on the MCP endpoint, never on the rest of the API, and stops working when it expires, is revoked, or its owner is deactivated.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Label the user gave the token, such as the tool it is used in.</td>
+    </tr><tr>
+      <td class="field"><code>token_hash</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">SHA-256 hash of the token.</td>
+    </tr><tr>
+      <td class="field"><code>token_prefix</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">First characters of the token, shown in the list so the user can tell tokens apart.</td>
+    </tr><tr>
+      <td class="field"><code>allow_writes</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">false: the token can only read. true: it can also make changes, such as applying to a job.</td>
+    </tr><tr>
+      <td class="field"><code>last_used_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Last time the token was used, updated at most once a minute.</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">When the token stops working.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the user revoked it.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-oauth_clients">
+  <header>
+    <h3><code>oauth_clients</code></h3>
+    <span class="count">7 fields</span>
+  </header>
+  <p class="summary">AI apps (Claude, ChatGPT and others) that can ask users for MCP access through OAuth sign-in.</p>
+  <ul class="notes"><li>dcr rows are created by dynamic client registration. cimd rows cache a Client ID Metadata Document, whose HTTPS URL is the client id; it is fetched again after an hour.</li><li>Every client is public: no client secret, PKCE (S256) required.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The client_id. A generated id for dcr clients, the metadata document URL for cimd clients.</td>
+    </tr><tr>
+      <td class="field"><code>kind</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">dcr (registered itself) or cimd (identified by its metadata document URL).</td>
+    </tr><tr>
+      <td class="field"><code>name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">App name shown on the consent page. Self-chosen for dcr clients.</td>
+    </tr><tr>
+      <td class="field"><code>client_uri</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Homepage the app declared, if any.</td>
+    </tr><tr>
+      <td class="field"><code>redirect_uris</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Where the browser may be sent back to. Loopback (localhost) entries match any port.</td>
+    </tr><tr>
+      <td class="field"><code>metadata_fetched_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the metadata document was last fetched (cimd only).</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-oauth_authorization_requests"><code>oauth_authorization_requests</code></a>, <a href="#t-oauth_grants"><code>oauth_grants</code></a></p>
+</section>
+<section class="table" id="t-oauth_authorization_requests">
+  <header>
+    <h3><code>oauth_authorization_requests</code></h3>
+    <span class="count">16 fields</span>
+  </header>
+  <p class="summary">One sign-in attempt from an AI app: created at /oauth/authorize, answered on the consent page, then exchanged once for tokens.</p>
+  <ul class="notes"><li>A request expires after 10 minutes and can be answered once. The code it produces lasts 2 minutes.</li><li>Only the SHA-256 hash of the code is stored. A code used twice revokes the grant from its first use.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>client_id</code><div class="keys"><a class="key fk" href="#t-oauth_clients" title="Links to oauth_clients">→ oauth_clients</a></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">App that asked.</td>
+    </tr><tr>
+      <td class="field"><code>redirect_uri</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Exact redirect URI from the request; the token request must match it.</td>
+    </tr><tr>
+      <td class="field"><code>state</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Value the app sent, returned unchanged.</td>
+    </tr><tr>
+      <td class="field"><code>code_challenge</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">PKCE S256 challenge; the token request must present the matching verifier.</td>
+    </tr><tr>
+      <td class="field"><code>scope</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Scopes the app asked for (mcp:read, mcp:write).</td>
+    </tr><tr>
+      <td class="field"><code>resource</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">MCP server the token is for (RFC 8707).</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">When the request stops being answerable.</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">User who answered.</td>
+    </tr><tr>
+      <td class="field"><code>allow_writes</code></td>
+      <td class="type">boolean</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Whether the user allowed changes.</td>
+    </tr><tr>
+      <td class="field"><code>code_hash</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">SHA-256 hash of the authorization code.</td>
+    </tr><tr>
+      <td class="field"><code>code_expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the code stops working.</td>
+    </tr><tr>
+      <td class="field"><code>decided_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the user allowed or denied.</td>
+    </tr><tr>
+      <td class="field"><code>used_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the code was exchanged for tokens.</td>
+    </tr><tr>
+      <td class="field"><code>grant_id</code><div class="keys"><a class="key fk" href="#t-oauth_grants" title="Links to oauth_grants">→ oauth_grants</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Grant created from the code.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-oauth_grants">
+  <header>
+    <h3><code>oauth_grants</code></h3>
+    <span class="count">11 fields</span>
+  </header>
+  <p class="summary">A user’s approval of one AI app, listed under Settings → AI assistants → Connected apps. Disconnecting revokes it and every token under it.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>client_id</code><div class="keys"><a class="key fk" href="#t-oauth_clients" title="Links to oauth_clients">→ oauth_clients</a></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">App that was approved.</td>
+    </tr><tr>
+      <td class="field"><code>client_name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">App name at the time of approval.</td>
+    </tr><tr>
+      <td class="field"><code>allow_writes</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Whether the app may make changes (mcp:write).</td>
+    </tr><tr>
+      <td class="field"><code>scope</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Scopes granted.</td>
+    </tr><tr>
+      <td class="field"><code>resource</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">MCP server the tokens are for.</td>
+    </tr><tr>
+      <td class="field"><code>last_used_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Last time the app used a token, updated at most once a minute.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When it was disconnected or revoked.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">USER_REVOKED, CODE_REUSED or REFRESH_REUSED.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-oauth_authorization_requests"><code>oauth_authorization_requests</code></a>, <a href="#t-oauth_tokens"><code>oauth_tokens</code></a></p>
+</section>
+<section class="table" id="t-oauth_tokens">
+  <header>
+    <h3><code>oauth_tokens</code></h3>
+    <span class="count">7 fields</span>
+  </header>
+  <p class="summary">Access tokens (1 hour) and refresh tokens (90 days) under a grant, stored only as SHA-256 hashes.</p>
+  <ul class="notes"><li>Refresh tokens rotate on every use. Presenting an already-rotated one revokes the whole grant, because it was probably stolen.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>grant_id</code><div class="keys"><a class="key fk" href="#t-oauth_grants" title="Links to oauth_grants">→ oauth_grants</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Grant the token belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>kind</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">access or refresh.</td>
+    </tr><tr>
+      <td class="field"><code>token_hash</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">SHA-256 hash of the token.</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">When the token stops working.</td>
+    </tr><tr>
+      <td class="field"><code>rotated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When a refresh token was swapped for a new one. Set means it must not be used again.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-one_time_tokens">
+  <header>
+    <h3><code>one_time_tokens</code></h3>
+    <span class="count">9 fields</span>
+  </header>
+  <p class="summary">Single-use links sent by email: student registration, email verification, account activation and password reset.</p>
+  <ul class="notes"><li>Only the hash is stored. The real token exists only in the email.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>purpose</code></td>
+      <td class="type"><a href="#e-one_time_token_purpose">one_time_token_purpose</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">What the link is for.</td>
+    </tr><tr>
+      <td class="field"><code>token_hash</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">SHA-256 hash of the token in the link.</td>
+    </tr><tr>
+      <td class="field"><code>email</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Address the link was sent to.</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Account the link is for, when the account already exists.</td>
+    </tr><tr>
+      <td class="field"><code>payload</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>{}</code></td>
+      <td class="desc">Extra data needed to finish the action (for example, the allowlist entry being claimed).</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The link stops working after this time.</td>
+    </tr><tr>
+      <td class="field"><code>used_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the link was used. A used link cannot be used again.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+</section>
+<section class="group" id="g-files">
+  <div class="group-head"><span class="num">02</span><div><h2>Files</h2><p>Every uploaded file: resumes, profile photos, company logos and allowlist CSVs. The bytes live in storage (R2, or the local .storage folder in development); this table holds the details.</p></div></div>
+  
+<section class="table" id="t-files">
+  <header>
+    <h3><code>files</code></h3>
+    <span class="count">15 fields</span>
+  </header>
+  <p class="summary">One row per uploaded file. A file is served only when its status is READY and its virus scan is CLEAN.</p>
+  <ul class="notes"><li>Uploads happen in two steps: the API hands out a signed upload link, the browser uploads the file, then the API checks it.</li><li>The scan worker checks the real file type from its first bytes, then runs the virus scan.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>owner_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Who uploaded the file.</td>
+    </tr><tr>
+      <td class="field"><code>purpose</code></td>
+      <td class="type"><a href="#e-file_purpose">file_purpose</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">What the file is for. This sets the allowed types and size limit.</td>
+    </tr><tr>
+      <td class="field"><code>filename</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Original file name, shown when downloading.</td>
+    </tr><tr>
+      <td class="field"><code>declared_content_type</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">File type the browser claimed at upload.</td>
+    </tr><tr>
+      <td class="field"><code>detected_content_type</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">File type found by reading the file itself. Used when serving it.</td>
+    </tr><tr>
+      <td class="field"><code>size_bytes</code></td>
+      <td class="type">bigint</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Size in bytes.</td>
+    </tr><tr>
+      <td class="field"><code>storage_key</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Path of the file in storage, e.g. resume/&lt;user id&gt;/&lt;file id&gt;.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-file_status">file_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>AWAITING_UPLOAD</code></td>
+      <td class="desc">AWAITING_UPLOAD → PENDING (being checked) → READY, or REJECTED.</td>
+    </tr><tr>
+      <td class="field"><code>virus_scan_status</code></td>
+      <td class="type"><a href="#e-virus_scan_status">virus_scan_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING</code></td>
+      <td class="desc">Result of the virus scan.</td>
+    </tr><tr>
+      <td class="field"><code>rejected_reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Why the file was rejected, shown to the uploader.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>uploaded_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the upload finished.</td>
+    </tr><tr>
+      <td class="field"><code>scanned_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the checks finished.</td>
+    </tr><tr>
+      <td class="field"><code>deleted_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Set when the row is deleted. The row is kept for history but hidden everywhere.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-applications"><code>applications</code></a>, <a href="#t-companies"><code>companies</code></a>, <a href="#t-company_user_profiles"><code>company_user_profiles</code></a>, <a href="#t-resume_parses"><code>resume_parses</code></a>, <a href="#t-student_email_imports"><code>student_email_imports</code></a>, <a href="#t-student_profiles"><code>student_profiles</code></a>, <a href="#t-student_resumes"><code>student_resumes</code></a></p>
+</section>
+</section>
+<section class="group" id="g-admission">
+  <div class="group-head"><span class="num">03</span><div><h2>Student admission</h2><p>Who is allowed to sign up as a student. HiLabs imports learner emails; a student can register only if their email is on this list.</p></div></div>
+  
+<section class="table" id="t-programs">
+  <header>
+    <h3><code>programs</code></h3>
+    <span class="count">7 fields</span>
+  </header>
+  <p class="summary">HiLabs program catalog (courses that ENROLLED learners belong to).</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>code</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Short unique program code, e.g. FSWD-24.</td>
+    </tr><tr>
+      <td class="field"><code>name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Program name.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-program_status">program_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>ACTIVE</code></td>
+      <td class="desc">ACTIVE or COMPLETED.</td>
+    </tr><tr>
+      <td class="field"><code>created_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">User who created the row.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-student_allowlist_entries"><code>student_allowlist_entries</code></a>, <a href="#t-student_profiles"><code>student_profiles</code></a></p>
+</section>
+<section class="table" id="t-student_email_imports">
+  <header>
+    <h3><code>student_email_imports</code></h3>
+    <span class="count">12 fields</span>
+  </header>
+  <p class="summary">One row per CSV import of learner emails, with its progress and the rows that failed.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>file_id</code><div class="keys"><a class="key fk" href="#t-files" title="Links to files">→ files</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The uploaded CSV file.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-import_status">import_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PROCESSING</code></td>
+      <td class="desc">PROCESSING, COMPLETED or FAILED.</td>
+    </tr><tr>
+      <td class="field"><code>defaults</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>{}</code></td>
+      <td class="desc">Values applied to every row that leaves them blank (learner type, program, batch year, cohort).</td>
+    </tr><tr>
+      <td class="field"><code>total_rows</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>0</code></td>
+      <td class="desc">Rows in the CSV.</td>
+    </tr><tr>
+      <td class="field"><code>added</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>0</code></td>
+      <td class="desc">Rows added to the allowlist.</td>
+    </tr><tr>
+      <td class="field"><code>duplicates</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>0</code></td>
+      <td class="desc">Rows skipped because the email was already listed.</td>
+    </tr><tr>
+      <td class="field"><code>invalid</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>0</code></td>
+      <td class="desc">Rows skipped because they had errors.</td>
+    </tr><tr>
+      <td class="field"><code>errors</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>empty list</code></td>
+      <td class="desc">Each failed row: row number, email and error code.</td>
+    </tr><tr>
+      <td class="field"><code>created_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">User who created the row.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>completed_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the import finished.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-student_allowlist_entries"><code>student_allowlist_entries</code></a></p>
+</section>
+<section class="table" id="t-student_allowlist_entries">
+  <header>
+    <h3><code>student_allowlist_entries</code></h3>
+    <span class="count">18 fields</span>
+  </header>
+  <p class="summary">Every email allowed to register as a student, with the learner details HiLabs knows.</p>
+  <ul class="notes"><li>ENROLLED learners must have a program; PLACEMENT_SUPPORT learners must not.</li><li>Claiming an entry and creating the account happen in one transaction, so an email can only be used once.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>email</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Learner email. Unique, lowercase.</td>
+    </tr><tr>
+      <td class="field"><code>first_name</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">First name, if known.</td>
+    </tr><tr>
+      <td class="field"><code>last_name</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Last name, if known.</td>
+    </tr><tr>
+      <td class="field"><code>roll_number</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">HiLabs roll number, if any.</td>
+    </tr><tr>
+      <td class="field"><code>learner_type</code></td>
+      <td class="type"><a href="#e-learner_type">learner_type</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">ENROLLED (in a HiLabs program) or PLACEMENT_SUPPORT (placement help only).</td>
+    </tr><tr>
+      <td class="field"><code>program_id</code><div class="keys"><a class="key fk" href="#t-programs" title="Links to programs">→ programs</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Program for ENROLLED learners.</td>
+    </tr><tr>
+      <td class="field"><code>cohort</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Cohort or section name.</td>
+    </tr><tr>
+      <td class="field"><code>batch_year</code></td>
+      <td class="type">integer</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Graduation or batch year.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-allowlist_status">allowlist_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>AVAILABLE</code></td>
+      <td class="desc">AVAILABLE (can register), CLAIMED (account created) or REVOKED.</td>
+    </tr><tr>
+      <td class="field"><code>import_id</code><div class="keys"><a class="key fk" href="#t-student_email_imports" title="Links to student_email_imports">→ student_email_imports</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">The CSV import that added this entry, if any.</td>
+    </tr><tr>
+      <td class="field"><code>claimed_by_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">The student account created from this entry.</td>
+    </tr><tr>
+      <td class="field"><code>claimed_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the student registered.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When HiLabs removed access.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who removed access.</td>
+    </tr><tr>
+      <td class="field"><code>created_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">User who created the row.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+</section>
+<section class="group" id="g-students">
+  <div class="group-head"><span class="num">04</span><div><h2>Student profiles</h2><p>Everything a student fills in. Profile completion (the percentage) is calculated from these tables.</p></div></div>
+  
+<section class="table" id="t-student_profiles">
+  <header>
+    <h3><code>student_profiles</code></h3>
+    <span class="count">21 fields</span>
+  </header>
+  <p class="summary">One row per student: personal details, learner details and privacy settings.</p>
+  <ul class="notes"><li>learnerType, programId, cohort and batchYear are copied from the allowlist, and the student cannot change them.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>user_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The student. Also the primary key: one profile per student.</td>
+    </tr><tr>
+      <td class="field"><code>first_name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">First name.</td>
+    </tr><tr>
+      <td class="field"><code>last_name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Last name.</td>
+    </tr><tr>
+      <td class="field"><code>phone</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Phone number. Hidden from recruiters until the company reaches its contact-reveal stage.</td>
+    </tr><tr>
+      <td class="field"><code>headline</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">One-line summary, e.g. &quot;Backend developer · Node.js&quot;.</td>
+    </tr><tr>
+      <td class="field"><code>bio</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Longer About me text.</td>
+    </tr><tr>
+      <td class="field"><code>location</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Current city.</td>
+    </tr><tr>
+      <td class="field"><code>date_of_birth</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Date of birth. Never shared with companies.</td>
+    </tr><tr>
+      <td class="field"><code>profile_photo_file_id</code><div class="keys"><a class="key fk" href="#t-files" title="Links to files">→ files</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Profile photo file.</td>
+    </tr><tr>
+      <td class="field"><code>profile_data</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>{}</code></td>
+      <td class="desc">Links: GitHub, LinkedIn, portfolio.</td>
+    </tr><tr>
+      <td class="field"><code>experience_level</code></td>
+      <td class="type"><a href="#e-experience_level">experience_level</a></td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">FRESHER or EXPERIENCED.</td>
+    </tr><tr>
+      <td class="field"><code>discoverable</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>true</code></td>
+      <td class="desc">Whether recruiters can find the student in talent search.</td>
+    </tr><tr>
+      <td class="field"><code>learner_type</code></td>
+      <td class="type"><a href="#e-learner_type">learner_type</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Copied from the allowlist.</td>
+    </tr><tr>
+      <td class="field"><code>program_id</code><div class="keys"><a class="key fk" href="#t-programs" title="Links to programs">→ programs</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Copied from the allowlist.</td>
+    </tr><tr>
+      <td class="field"><code>cohort</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Copied from the allowlist.</td>
+    </tr><tr>
+      <td class="field"><code>batch_year</code></td>
+      <td class="type">integer</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Copied from the allowlist.</td>
+    </tr><tr>
+      <td class="field"><code>current_resume_id</code><div class="keys"><a class="key fk" href="#t-student_resumes" title="Links to student_resumes">→ student_resumes</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Resume used by default when applying.</td>
+    </tr><tr>
+      <td class="field"><code>version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter, increased on every change. The API sends it as the ETag and requires If-Match on edits, so two people cannot overwrite each other.</td>
+    </tr><tr>
+      <td class="field"><code>skills_version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter for the skills list, so skills have their own If-Match check.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-student_educations">
+  <header>
+    <h3><code>student_educations</code></h3>
+    <span class="count">11 fields</span>
+  </header>
+  <p class="summary">Education history: one row per school, college or degree.</p>
+  <ul class="notes"><li>The end date cannot be before the start date.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>institution</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">School or college name.</td>
+    </tr><tr>
+      <td class="field"><code>degree</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Degree, e.g. B.Tech.</td>
+    </tr><tr>
+      <td class="field"><code>field_of_study</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Subject, e.g. Computer Science.</td>
+    </tr><tr>
+      <td class="field"><code>start_date</code></td>
+      <td class="type">date</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Start date.</td>
+    </tr><tr>
+      <td class="field"><code>end_date</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">End date. Empty if still studying.</td>
+    </tr><tr>
+      <td class="field"><code>grade</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Grade, CGPA or percentage, as text.</td>
+    </tr><tr>
+      <td class="field"><code>description</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Extra details.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-student_experiences">
+  <header>
+    <h3><code>student_experiences</code></h3>
+    <span class="count">12 fields</span>
+  </header>
+  <p class="summary">Work history: jobs and internships. A job's minimum experience is checked against the total time here.</p>
+  <ul class="notes"><li>A current role has no end date; a past role must have one, on or after the start date.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>company_name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Employer.</td>
+    </tr><tr>
+      <td class="field"><code>title</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Job title.</td>
+    </tr><tr>
+      <td class="field"><code>type</code></td>
+      <td class="type"><a href="#e-experience_type">experience_type</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Full-time, internship, freelance and so on. Jobs can choose whether internships count towards experience.</td>
+    </tr><tr>
+      <td class="field"><code>location</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Where the work was.</td>
+    </tr><tr>
+      <td class="field"><code>start_date</code></td>
+      <td class="type">date</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Start date.</td>
+    </tr><tr>
+      <td class="field"><code>end_date</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">End date. Empty for the current role.</td>
+    </tr><tr>
+      <td class="field"><code>is_current</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Whether the student still works here.</td>
+    </tr><tr>
+      <td class="field"><code>description</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">What they did.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-student_projects">
+  <header>
+    <h3><code>student_projects</code></h3>
+    <span class="count">11 fields</span>
+  </header>
+  <p class="summary">Projects the student wants to show.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>title</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Project name.</td>
+    </tr><tr>
+      <td class="field"><code>description</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">What the project does.</td>
+    </tr><tr>
+      <td class="field"><code>url</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Live link.</td>
+    </tr><tr>
+      <td class="field"><code>repo_url</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Code repository link.</td>
+    </tr><tr>
+      <td class="field"><code>technologies</code></td>
+      <td class="type">text[]</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>empty list</code></td>
+      <td class="desc">List of technologies used.</td>
+    </tr><tr>
+      <td class="field"><code>start_date</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Start date.</td>
+    </tr><tr>
+      <td class="field"><code>end_date</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">End date.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-student_certifications">
+  <header>
+    <h3><code>student_certifications</code></h3>
+    <span class="count">10 fields</span>
+  </header>
+  <p class="summary">Certificates and courses.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Certificate name.</td>
+    </tr><tr>
+      <td class="field"><code>issuer</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who issued it.</td>
+    </tr><tr>
+      <td class="field"><code>issue_date</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Date issued.</td>
+    </tr><tr>
+      <td class="field"><code>expiry_date</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Date it expires, if it does.</td>
+    </tr><tr>
+      <td class="field"><code>credential_id</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Certificate ID.</td>
+    </tr><tr>
+      <td class="field"><code>credential_url</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Link to verify it.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-skills">
+  <header>
+    <h3><code>skills</code></h3>
+    <span class="count">5 fields</span>
+  </header>
+  <p class="summary">The HiLabs skill catalog, shared by student profiles and jobs. Managed by HiLabs staff under Admin → Catalog.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Skill name as shown, e.g. &quot;Node.js&quot;.</td>
+    </tr><tr>
+      <td class="field"><code>normalized_name</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Lowercase name without extra spaces, used to stop duplicates such as &quot;node.js&quot; and &quot;Node.JS&quot;.</td>
+    </tr><tr>
+      <td class="field"><code>created_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">User who created the row.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-job_skills"><code>job_skills</code></a>, <a href="#t-student_skills"><code>student_skills</code></a></p>
+</section>
+<section class="table" id="t-student_skills">
+  <header>
+    <h3><code>student_skills</code></h3>
+    <span class="count">3 fields</span>
+  </header>
+  <p class="summary">Which catalog skills each student has. One row per student + skill.</p>
+  <ul class="notes"><li>Primary key: user_id + skill_id (one row per combination).</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>user_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>skill_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-skills" title="Links to skills">→ skills</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The skill.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-student_preferences">
+  <header>
+    <h3><code>student_preferences</code></h3>
+    <span class="count">11 fields</span>
+  </header>
+  <p class="summary">What kind of work the student wants. Used for job suggestions.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>user_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>preferred_locations</code></td>
+      <td class="type">text[]</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>empty list</code></td>
+      <td class="desc">Cities the student would work in.</td>
+    </tr><tr>
+      <td class="field"><code>work_modes</code></td>
+      <td class="type">work_mode[]</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>empty list</code></td>
+      <td class="desc">Onsite, remote and/or hybrid.</td>
+    </tr><tr>
+      <td class="field"><code>employment_types</code></td>
+      <td class="type">employment_type[]</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>empty list</code></td>
+      <td class="desc">Full-time, part-time, internship and/or contract.</td>
+    </tr><tr>
+      <td class="field"><code>expected_salary_min</code></td>
+      <td class="type">integer</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Lowest salary the student expects.</td>
+    </tr><tr>
+      <td class="field"><code>expected_salary_currency</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>INR</code></td>
+      <td class="desc">Currency of the expected salary.</td>
+    </tr><tr>
+      <td class="field"><code>available_from</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Earliest start date.</td>
+    </tr><tr>
+      <td class="field"><code>open_to_relocate</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Whether the student would move cities.</td>
+    </tr><tr>
+      <td class="field"><code>version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter, increased on every change. The API sends it as the ETag and requires If-Match on edits, so two people cannot overwrite each other.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-student_resumes">
+  <header>
+    <h3><code>student_resumes</code></h3>
+    <span class="count">6 fields</span>
+  </header>
+  <p class="summary">The student's resumes. A student can keep several and choose one as current.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>file_id</code><div class="keys"><a class="key fk" href="#t-files" title="Links to files">→ files</a> <span class="key unique">UNIQUE</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The resume file.</td>
+    </tr><tr>
+      <td class="field"><code>label</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Optional name, e.g. &quot;Backend roles&quot;.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>deleted_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Set when the row is deleted. The row is kept for history but hidden everywhere.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-applications"><code>applications</code></a>, <a href="#t-resume_parses"><code>resume_parses</code></a>, <a href="#t-student_profiles"><code>student_profiles</code></a></p>
+</section>
+<section class="table" id="t-resume_parses">
+  <header>
+    <h3><code>resume_parses</code></h3>
+    <span class="count">8 fields</span>
+  </header>
+  <p class="summary">Text and details read from a resume (resume_parsing feature). Each resume is parsed once and the result kept here.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>resume_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-student_resumes" title="Links to student_resumes">→ student_resumes</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The resume. Also the primary key.</td>
+    </tr><tr>
+      <td class="field"><code>file_id</code><div class="keys"><a class="key fk" href="#t-files" title="Links to files">→ files</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The file that was read.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING</code></td>
+      <td class="desc">PARSED, NO_TEXT (for example a scanned image) or FAILED.</td>
+    </tr><tr>
+      <td class="field"><code>text</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">All text found in the resume.</td>
+    </tr><tr>
+      <td class="field"><code>parsed</code></td>
+      <td class="type">jsonb</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Details found: emails, phones, links, catalog skills, sections, word count and a text preview.</td>
+    </tr><tr>
+      <td class="field"><code>error</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Why reading failed.</td>
+    </tr><tr>
+      <td class="field"><code>parsed_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When it was read.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+</section>
+<section class="group" id="g-companies">
+  <div class="group-head"><span class="num">05</span><div><h2>Companies and recruiters</h2><p>Partner companies, how they join, their email domains and the recruiters who work for them.</p></div></div>
+  
+<section class="table" id="t-company_registration_invitations">
+  <header>
+    <h3><code>company_registration_invitations</code></h3>
+    <span class="count">16 fields</span>
+  </header>
+  <p class="summary">Route A: a private link HiLabs HR sends so a company admin can register their company themselves.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>proposed_company_name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Company name HiLabs expects.</td>
+    </tr><tr>
+      <td class="field"><code>contact_email</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Who the link was sent to.</td>
+    </tr><tr>
+      <td class="field"><code>pre_approved</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Skip HiLabs review: the company becomes ACTIVE as soon as it registers.</td>
+    </tr><tr>
+      <td class="field"><code>note</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Internal note for HiLabs.</td>
+    </tr><tr>
+      <td class="field"><code>token_hash</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">SHA-256 hash of the token in the link.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-invitation_status">invitation_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING</code></td>
+      <td class="desc">PENDING, ACCEPTED or REVOKED.</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The link stops working after this time.</td>
+    </tr><tr>
+      <td class="field"><code>created_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">User who created the row.</td>
+    </tr><tr>
+      <td class="field"><code>accepted_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the company registered.</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">The company created from this invitation.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When HiLabs cancelled the link.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who cancelled it.</td>
+    </tr><tr>
+      <td class="field"><code>extended_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the expiry was last extended.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-companies"><code>companies</code></a></p>
+</section>
+<section class="table" id="t-companies">
+  <header>
+    <h3><code>companies</code></h3>
+    <span class="count">28 fields</span>
+  </header>
+  <p class="summary">Partner companies and their settings.</p>
+  <ul class="notes"><li>Status moves PENDING_ADMIN → IN_REVIEW → ACTIVE or REJECTED, and ACTIVE ↔ SUSPENDED. A database trigger refuses any other change.</li><li>Only HiLabs staff can approve, reject or suspend a company.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>name</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Company name.</td>
+    </tr><tr>
+      <td class="field"><code>website</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Website.</td>
+    </tr><tr>
+      <td class="field"><code>location</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Head office location.</td>
+    </tr><tr>
+      <td class="field"><code>linkedin_url</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">LinkedIn page.</td>
+    </tr><tr>
+      <td class="field"><code>gstin</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">GST number, used in the background check.</td>
+    </tr><tr>
+      <td class="field"><code>description</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">About the company.</td>
+    </tr><tr>
+      <td class="field"><code>industry</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Industry.</td>
+    </tr><tr>
+      <td class="field"><code>size_range</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Number of employees, e.g. 51-200.</td>
+    </tr><tr>
+      <td class="field"><code>logo_file_id</code><div class="keys"><a class="key fk" href="#t-files" title="Links to files">→ files</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Logo file.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-company_status">company_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING_ADMIN</code></td>
+      <td class="desc">Where the company is in onboarding.</td>
+    </tr><tr>
+      <td class="field"><code>onboarding_route</code></td>
+      <td class="type"><a href="#e-company_onboarding_route">company_onboarding_route</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">INVITE_LINK (Route A, self-registered) or HILABS_CREATED (Route B, created by HiLabs).</td>
+    </tr><tr>
+      <td class="field"><code>registration_invitation_id</code><div class="keys"><a class="key fk" href="#t-company_registration_invitations" title="Links to company_registration_invitations">→ company_registration_invitations</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">The Route A invitation it registered with.</td>
+    </tr><tr>
+      <td class="field"><code>pre_approved</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Whether HiLabs review was skipped.</td>
+    </tr><tr>
+      <td class="field"><code>restrict_hr_invites_to_domains</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Only allow recruiter invites to the company's own email domains.</td>
+    </tr><tr>
+      <td class="field"><code>contact_reveal_stage</code></td>
+      <td class="type"><a href="#e-contact_reveal_stage">contact_reveal_stage</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>SHORTLISTED</code></td>
+      <td class="desc">Stage at which recruiters see a candidate's email and phone (default SHORTLISTED).</td>
+    </tr><tr>
+      <td class="field"><code>talent_scope</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>{&quot;batchYears&quot;:[], &quot;programIds&quot;:[], &quot;cohorts&quot;:[], &quot;learnerTypes&quot;:[]}</code></td>
+      <td class="desc">Which students the company may find in talent search (batch years, programs, cohorts, learner types). Empty lists mean no limit.</td>
+    </tr><tr>
+      <td class="field"><code>assigned_portal_hr_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">HiLabs HR person who looks after this company.</td>
+    </tr><tr>
+      <td class="field"><code>verification_checklist</code></td>
+      <td class="type">jsonb</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Background check ticks: website, LinkedIn and GSTIN checked.</td>
+    </tr><tr>
+      <td class="field"><code>verification_note</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Notes from the background check.</td>
+    </tr><tr>
+      <td class="field"><code>decided_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">HiLabs staff member who approved or rejected the company.</td>
+    </tr><tr>
+      <td class="field"><code>decided_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When that decision was made.</td>
+    </tr><tr>
+      <td class="field"><code>decision_reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Reason given for the decision.</td>
+    </tr><tr>
+      <td class="field"><code>status_reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Reason for the current status, e.g. why it was suspended.</td>
+    </tr><tr>
+      <td class="field"><code>created_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">User who created the row.</td>
+    </tr><tr>
+      <td class="field"><code>version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter, increased on every change. The API sends it as the ETag and requires If-Match on edits, so two people cannot overwrite each other.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-application_notes"><code>application_notes</code></a>, <a href="#t-applications"><code>applications</code></a>, <a href="#t-company_domains"><code>company_domains</code></a>, <a href="#t-company_memberships"><code>company_memberships</code></a>, <a href="#t-company_registration_invitations"><code>company_registration_invitations</code></a>, <a href="#t-hr_invitations"><code>hr_invitations</code></a>, <a href="#t-job_invitations"><code>job_invitations</code></a>, <a href="#t-jobs"><code>jobs</code></a>, <a href="#t-support_messages"><code>support_messages</code></a>, <a href="#t-talent_profile_views"><code>talent_profile_views</code></a></p>
+</section>
+<section class="table" id="t-company_domains">
+  <header>
+    <h3><code>company_domains</code></h3>
+    <span class="count">6 fields</span>
+  </header>
+  <p class="summary">Email domains a company owns, e.g. acme.com. Recruiters with these addresses are marked as company-domain users.</p>
+  <ul class="notes"><li>A domain can belong to only one company. Free mail domains such as gmail.com are refused.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>domain</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Domain name, lowercase.</td>
+    </tr><tr>
+      <td class="field"><code>verified_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When HiLabs confirmed the company owns it.</td>
+    </tr><tr>
+      <td class="field"><code>verified_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who confirmed it.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-hr_invitations">
+  <header>
+    <h3><code>hr_invitations</code></h3>
+    <span class="count">14 fields</span>
+  </header>
+  <p class="summary">Invitations from a company admin to a recruiter. The recruiter must accept with exactly this email.</p>
+  <ul class="notes"><li>Only one open invitation per company and email.</li><li>Unique: company_id + email (while still open).</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>email</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Invited recruiter's email.</td>
+    </tr><tr>
+      <td class="field"><code>membership_role</code></td>
+      <td class="type"><a href="#e-membership_role">membership_role</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>COMPANY_HR</code></td>
+      <td class="desc">COMPANY_ADMIN or COMPANY_HR.</td>
+    </tr><tr>
+      <td class="field"><code>pre_approved</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Become an active member immediately on accepting, with no approval step.</td>
+    </tr><tr>
+      <td class="field"><code>token_hash</code><div class="keys"><span class="key unique">UNIQUE</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">SHA-256 hash of the token in the link.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-invitation_status">invitation_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING</code></td>
+      <td class="desc">PENDING, ACCEPTED or REVOKED.</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The link stops working after this time.</td>
+    </tr><tr>
+      <td class="field"><code>invited_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Who sent the invitation.</td>
+    </tr><tr>
+      <td class="field"><code>accepted_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When it was accepted.</td>
+    </tr><tr>
+      <td class="field"><code>accepted_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">The account that accepted it.</td>
+    </tr><tr>
+      <td class="field"><code>revoked_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When it was cancelled.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-company_memberships"><code>company_memberships</code></a></p>
+</section>
+<section class="table" id="t-company_memberships">
+  <header>
+    <h3><code>company_memberships</code></h3>
+    <span class="count">11 fields</span>
+  </header>
+  <p class="summary">Which users work for which company, and in what role. A PENDING membership is a request waiting for a company admin.</p>
+  <ul class="notes"><li>A company must always keep at least one active COMPANY_ADMIN; the database refuses to remove the last one.</li><li>Unique: company_id + user_id.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The recruiter.</td>
+    </tr><tr>
+      <td class="field"><code>role</code></td>
+      <td class="type"><a href="#e-membership_role">membership_role</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">COMPANY_ADMIN (manages the team and settings) or COMPANY_HR (recruiting only).</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-membership_status">membership_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING</code></td>
+      <td class="desc">PENDING, ACTIVE, REJECTED or DEACTIVATED.</td>
+    </tr><tr>
+      <td class="field"><code>invitation_id</code><div class="keys"><a class="key fk" href="#t-hr_invitations" title="Links to hr_invitations">→ hr_invitations</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Invitation the membership came from.</td>
+    </tr><tr>
+      <td class="field"><code>decided_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who approved or rejected the request.</td>
+    </tr><tr>
+      <td class="field"><code>decided_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When.</td>
+    </tr><tr>
+      <td class="field"><code>decision_reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Reason given.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-company_user_profiles">
+  <header>
+    <h3><code>company_user_profiles</code></h3>
+    <span class="count">8 fields</span>
+  </header>
+  <p class="summary">Recruiter profile details.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>user_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The recruiter. Also the primary key.</td>
+    </tr><tr>
+      <td class="field"><code>designation</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Job title, e.g. Talent Acquisition Lead.</td>
+    </tr><tr>
+      <td class="field"><code>phone</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Phone number.</td>
+    </tr><tr>
+      <td class="field"><code>linkedin_url</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">LinkedIn profile.</td>
+    </tr><tr>
+      <td class="field"><code>photo_file_id</code><div class="keys"><a class="key fk" href="#t-files" title="Links to files">→ files</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Profile photo file.</td>
+    </tr><tr>
+      <td class="field"><code>version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter, increased on every change. The API sends it as the ETag and requires If-Match on edits, so two people cannot overwrite each other.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+</section>
+<section class="group" id="g-jobs">
+  <div class="group-head"><span class="num">06</span><div><h2>Jobs and applications</h2><p>Job posts, the students who apply, and how each application moves through the hiring stages.</p></div></div>
+  
+<section class="table" id="t-jobs">
+  <header>
+    <h3><code>jobs</code></h3>
+    <span class="count">25 fields</span>
+  </header>
+  <p class="summary">Job posts.</p>
+  <ul class="notes"><li>Status moves DRAFT → PUBLISHED → CLOSED. A database trigger refuses any other change.</li><li>Salary max must be at least salary min; openings must be more than 0.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>title</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Job title.</td>
+    </tr><tr>
+      <td class="field"><code>description</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Full job description.</td>
+    </tr><tr>
+      <td class="field"><code>employment_type</code></td>
+      <td class="type"><a href="#e-employment_type">employment_type</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Full-time, part-time, internship or contract.</td>
+    </tr><tr>
+      <td class="field"><code>work_mode</code></td>
+      <td class="type"><a href="#e-work_mode">work_mode</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Onsite, remote or hybrid.</td>
+    </tr><tr>
+      <td class="field"><code>locations</code></td>
+      <td class="type">text[]</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>empty list</code></td>
+      <td class="desc">Cities.</td>
+    </tr><tr>
+      <td class="field"><code>openings</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Number of people to hire.</td>
+    </tr><tr>
+      <td class="field"><code>salary_min</code></td>
+      <td class="type">numeric(12, 2)</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Lowest salary.</td>
+    </tr><tr>
+      <td class="field"><code>salary_max</code></td>
+      <td class="type">numeric(12, 2)</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Highest salary.</td>
+    </tr><tr>
+      <td class="field"><code>salary_currency</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>INR</code></td>
+      <td class="desc">Salary currency.</td>
+    </tr><tr>
+      <td class="field"><code>salary_period</code></td>
+      <td class="type"><a href="#e-salary_period">salary_period</a></td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Per hour, month or year.</td>
+    </tr><tr>
+      <td class="field"><code>salary_visible</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>true</code></td>
+      <td class="desc">Whether students see the salary.</td>
+    </tr><tr>
+      <td class="field"><code>min_experience_months</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>0</code></td>
+      <td class="desc">Minimum work experience needed, in months.</td>
+    </tr><tr>
+      <td class="field"><code>count_internships</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Whether internships count towards that experience.</td>
+    </tr><tr>
+      <td class="field"><code>eligibility</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>{&quot;batchYears&quot;:[], &quot;programIds&quot;:[], &quot;learnerTypes&quot;:[]}</code></td>
+      <td class="desc">Which students may apply (batch years, programs, learner types). Empty lists mean everyone.</td>
+    </tr><tr>
+      <td class="field"><code>application_deadline</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Last moment to apply.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-job_status">job_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>DRAFT</code></td>
+      <td class="desc">DRAFT, PUBLISHED or CLOSED.</td>
+    </tr><tr>
+      <td class="field"><code>published_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When it was published.</td>
+    </tr><tr>
+      <td class="field"><code>closed_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When it was closed.</td>
+    </tr><tr>
+      <td class="field"><code>closed_reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Why it was closed.</td>
+    </tr><tr>
+      <td class="field"><code>created_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Recruiter who created the job.</td>
+    </tr><tr>
+      <td class="field"><code>version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter, increased on every change. The API sends it as the ETag and requires If-Match on edits, so two people cannot overwrite each other.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-applications"><code>applications</code></a>, <a href="#t-job_invitations"><code>job_invitations</code></a>, <a href="#t-job_skills"><code>job_skills</code></a>, <a href="#t-reapply_grants"><code>reapply_grants</code></a>, <a href="#t-saved_jobs"><code>saved_jobs</code></a></p>
+</section>
+<section class="table" id="t-job_skills">
+  <header>
+    <h3><code>job_skills</code></h3>
+    <span class="count">3 fields</span>
+  </header>
+  <p class="summary">Skills a job asks for. One row per job + skill.</p>
+  <ul class="notes"><li>Primary key: job_id + skill_id (one row per combination).</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>job_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-jobs" title="Links to jobs">→ jobs</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The job.</td>
+    </tr><tr>
+      <td class="field"><code>skill_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-skills" title="Links to skills">→ skills</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The skill.</td>
+    </tr><tr>
+      <td class="field"><code>mandatory</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Required skill. Applicants without it are marked NOT_QUALIFIED (they can still apply).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-saved_jobs">
+  <header>
+    <h3><code>saved_jobs</code></h3>
+    <span class="count">4 fields</span>
+  </header>
+  <p class="summary">Jobs a student bookmarked.</p>
+  <ul class="notes"><li>Primary key: user_id + job_id (one row per combination).</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>user_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>job_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-jobs" title="Links to jobs">→ jobs</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The saved job.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>deadline_reminder_sent_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the 48-hours-before-deadline reminder was sent, so it is sent only once.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-job_invitations">
+  <header>
+    <h3><code>job_invitations</code></h3>
+    <span class="count">7 fields</span>
+  </header>
+  <p class="summary">&quot;Invite to apply&quot;: a recruiter asks a student found in talent search to apply for a job. One invite per job + student.</p>
+  <ul class="notes"><li>Unique: job_id + student_user_id.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>job_id</code><div class="keys"><a class="key fk" href="#t-jobs" title="Links to jobs">→ jobs</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The job.</td>
+    </tr><tr>
+      <td class="field"><code>student_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The invited student.</td>
+    </tr><tr>
+      <td class="field"><code>invited_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Recruiter who sent it.</td>
+    </tr><tr>
+      <td class="field"><code>message</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Personal message.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-reapply_grants">
+  <header>
+    <h3><code>reapply_grants</code></h3>
+    <span class="count">8 fields</span>
+  </header>
+  <p class="summary">One-time permission from HiLabs for a student to apply again to a job before the cooldown ends. Lapses after 14 days.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>student_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The student.</td>
+    </tr><tr>
+      <td class="field"><code>job_id</code><div class="keys"><a class="key fk" href="#t-jobs" title="Links to jobs">→ jobs</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The job.</td>
+    </tr><tr>
+      <td class="field"><code>reason</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Why the exception was granted.</td>
+    </tr><tr>
+      <td class="field"><code>granted_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">HiLabs staff member who granted it.</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The permission lapses after this time.</td>
+    </tr><tr>
+      <td class="field"><code>used_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the student used it.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-applications"><code>applications</code></a></p>
+</section>
+<section class="table" id="t-applications">
+  <header>
+    <h3><code>applications</code></h3>
+    <span class="count">22 fields</span>
+  </header>
+  <p class="summary">A student's application to a job.</p>
+  <ul class="notes"><li>A student can have only one open application per job. Closed applications stay as history.</li><li>The stage can only move forward through the hiring steps. A database trigger refuses invalid moves.</li><li>Unique: job_id + student_user_id (while still open).</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>job_id</code><div class="keys"><a class="key fk" href="#t-jobs" title="Links to jobs">→ jobs</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The job.</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The job's company, copied here for fast filtering.</td>
+    </tr><tr>
+      <td class="field"><code>student_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The applicant.</td>
+    </tr><tr>
+      <td class="field"><code>resume_id</code><div class="keys"><a class="key fk" href="#t-student_resumes" title="Links to student_resumes">→ student_resumes</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Resume chosen when applying.</td>
+    </tr><tr>
+      <td class="field"><code>resume_file_id</code><div class="keys"><a class="key fk" href="#t-files" title="Links to files">→ files</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The exact resume file sent. It stays the same even if the student later changes their resumes.</td>
+    </tr><tr>
+      <td class="field"><code>cover_letter</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Optional cover letter.</td>
+    </tr><tr>
+      <td class="field"><code>stage</code></td>
+      <td class="type"><a href="#e-application_stage">application_stage</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>APPLIED</code></td>
+      <td class="desc">APPLIED → UNDER_REVIEW → SHORTLISTED → INTERVIEW → OFFERED → HIRED, or REJECTED / WITHDRAWN.</td>
+    </tr><tr>
+      <td class="field"><code>snapshot</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Copy of the student's profile at the moment they applied (no phone or date of birth). It never changes.</td>
+    </tr><tr>
+      <td class="field"><code>qualification_status</code></td>
+      <td class="type"><a href="#e-qualification_status">qualification_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">QUALIFIED or NOT_QUALIFIED against the job's mandatory skills and minimum experience.</td>
+    </tr><tr>
+      <td class="field"><code>qualification_reasons</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>empty list</code></td>
+      <td class="desc">Why not qualified: missing skills, or experience below the minimum.</td>
+    </tr><tr>
+      <td class="field"><code>qualification_computed_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When qualification was checked.</td>
+    </tr><tr>
+      <td class="field"><code>rejection_reason</code></td>
+      <td class="type"><a href="#e-rejection_reason">rejection_reason</a></td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Reason picked when rejecting.</td>
+    </tr><tr>
+      <td class="field"><code>withdrawal_reason</code></td>
+      <td class="type"><a href="#e-withdrawal_reason">withdrawal_reason</a></td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Reason picked when the student withdrew.</td>
+    </tr><tr>
+      <td class="field"><code>withdrawal_note</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Student's note when withdrawing.</td>
+    </tr><tr>
+      <td class="field"><code>reapply_grant_id</code><div class="keys"><a class="key fk" href="#t-reapply_grants" title="Links to reapply_grants">→ reapply_grants</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Reapply permission used for this application, if any.</td>
+    </tr><tr>
+      <td class="field"><code>match_score</code></td>
+      <td class="type">integer</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Match score 0–100 (ai_match_score feature). Empty until calculated.</td>
+    </tr><tr>
+      <td class="field"><code>match_breakdown</code></td>
+      <td class="type">jsonb</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Parts that make up the match score.</td>
+    </tr><tr>
+      <td class="field"><code>version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter, increased on every change. The API sends it as the ETag and requires If-Match on edits, so two people cannot overwrite each other.</td>
+    </tr><tr>
+      <td class="field"><code>applied_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the student applied.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr><tr>
+      <td class="field"><code>closed_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the application reached HIRED, REJECTED or WITHDRAWN.</td>
+    </tr></tbody>
+  </table></div>
+  <p class="refs">Linked from: <a href="#t-application_notes"><code>application_notes</code></a>, <a href="#t-application_stage_history"><code>application_stage_history</code></a></p>
+</section>
+<section class="table" id="t-application_stage_history">
+  <header>
+    <h3><code>application_stage_history</code></h3>
+    <span class="count">8 fields</span>
+  </header>
+  <p class="summary">Every stage change of every application: the timeline the student and recruiter see.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>application_id</code><div class="keys"><a class="key fk" href="#t-applications" title="Links to applications">→ applications</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The application.</td>
+    </tr><tr>
+      <td class="field"><code>from_stage</code></td>
+      <td class="type"><a href="#e-application_stage">application_stage</a></td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Stage before. Empty for the first entry.</td>
+    </tr><tr>
+      <td class="field"><code>to_stage</code></td>
+      <td class="type"><a href="#e-application_stage">application_stage</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Stage after.</td>
+    </tr><tr>
+      <td class="field"><code>actor_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who made the change.</td>
+    </tr><tr>
+      <td class="field"><code>reason_code</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Rejection or withdrawal reason, if any.</td>
+    </tr><tr>
+      <td class="field"><code>message_to_candidate</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Message shown to the student with this change.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-application_notes">
+  <header>
+    <h3><code>application_notes</code></h3>
+    <span class="count">8 fields</span>
+  </header>
+  <p class="summary">Private recruiter notes on an application. Only active members of the company can see them.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>application_id</code><div class="keys"><a class="key fk" href="#t-applications" title="Links to applications">→ applications</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The application.</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>author_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Who wrote the note.</td>
+    </tr><tr>
+      <td class="field"><code>body</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Note text.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr><tr>
+      <td class="field"><code>deleted_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Set when the row is deleted. The row is kept for history but hidden everywhere.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-talent_profile_views">
+  <header>
+    <h3><code>talent_profile_views</code></h3>
+    <span class="count">5 fields</span>
+  </header>
+  <p class="summary">Each time a recruiter opens a student's talent profile. Used for the daily view limit per company and to spot scraping.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>viewer_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Recruiter who viewed.</td>
+    </tr><tr>
+      <td class="field"><code>student_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Student viewed.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+</section>
+<section class="group" id="g-messaging">
+  <div class="group-head"><span class="num">07</span><div><h2>Notifications and email</h2><p>In-app notifications, email settings, the email queue, and messages between companies and HiLabs.</p></div></div>
+  
+<section class="table" id="t-notifications">
+  <header>
+    <h3><code>notifications</code></h3>
+    <span class="count">8 fields</span>
+  </header>
+  <p class="summary">In-app notifications (the bell icon).</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>type</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Event type, e.g. application_stage_changed.</td>
+    </tr><tr>
+      <td class="field"><code>title</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Headline.</td>
+    </tr><tr>
+      <td class="field"><code>body</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Text.</td>
+    </tr><tr>
+      <td class="field"><code>data</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>{}</code></td>
+      <td class="desc">Extra data, including the link to open.</td>
+    </tr><tr>
+      <td class="field"><code>read_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When the user read it. Empty means unread.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-notification_preferences">
+  <header>
+    <h3><code>notification_preferences</code></h3>
+    <span class="count">4 fields</span>
+  </header>
+  <p class="summary">Which events a user wants by email. In-app notifications are always on, and security emails ignore this setting.</p>
+  <ul class="notes"><li>Primary key: user_id + type (one row per combination).</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>user_id</code><div class="keys"><span class="key pk">PK</span> <a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The user this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>type</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Event type.</td>
+    </tr><tr>
+      <td class="field"><code>email_enabled</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>true</code></td>
+      <td class="desc">Whether to send this event by email.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-email_outbox">
+  <header>
+    <h3><code>email_outbox</code></h3>
+    <span class="count">14 fields</span>
+  </header>
+  <p class="summary">Queue of emails to send. Rows are written in the same transaction as the change that triggered them; a background worker sends them.</p>
+  <ul class="notes"><li>Security emails (sign-up, reset, activation) are sent before other mail.</li><li>A failed send is retried up to 8 times, waiting longer each time (2, 4, 8 … up to 60 minutes).</li><li>A daily cap (EMAIL_DAILY_CAP) limits how many emails are sent per day.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>to_email</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Recipient.</td>
+    </tr><tr>
+      <td class="field"><code>user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Recipient account, if any.</td>
+    </tr><tr>
+      <td class="field"><code>category</code></td>
+      <td class="type"><a href="#e-email_category">email_category</a></td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">SECURITY or NOTIFICATION.</td>
+    </tr><tr>
+      <td class="field"><code>template</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Which email template to use, e.g. student_registration.</td>
+    </tr><tr>
+      <td class="field"><code>payload</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Values for the template, such as names and links.</td>
+    </tr><tr>
+      <td class="field"><code>status</code></td>
+      <td class="type"><a href="#e-outbox_status">outbox_status</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>PENDING</code></td>
+      <td class="desc">PENDING, SENDING, SENT or FAILED.</td>
+    </tr><tr>
+      <td class="field"><code>attempts</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>0</code></td>
+      <td class="desc">Send attempts so far.</td>
+    </tr><tr>
+      <td class="field"><code>next_attempt_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When to try next.</td>
+    </tr><tr>
+      <td class="field"><code>last_error</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Last error from the email provider.</td>
+    </tr><tr>
+      <td class="field"><code>provider_message_id</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Message ID from Resend.</td>
+    </tr><tr>
+      <td class="field"><code>sent_on</code></td>
+      <td class="type">date</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Date sent, used to count against the daily cap.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>sent_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">When it was sent.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-support_messages">
+  <header>
+    <h3><code>support_messages</code></h3>
+    <span class="count">6 fields</span>
+  </header>
+  <p class="summary">In-app message thread between a company and HiLabs (support_messages feature).</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>random UUID</code></td>
+      <td class="desc">Unique ID of the row (UUID, generated automatically).</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code><div class="keys"><a class="key fk" href="#t-companies" title="Links to companies">→ companies</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The company this row belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>author_user_id</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Who wrote the message.</td>
+    </tr><tr>
+      <td class="field"><code>from_hilabs</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">True when written by HiLabs staff.</td>
+    </tr><tr>
+      <td class="field"><code>body</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Message text.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+</section>
+<section class="group" id="g-platform">
+  <div class="group-head"><span class="num">08</span><div><h2>Platform and administration</h2><p>Settings, feature switches, the audit trail and technical tables the API uses.</p></div></div>
+  
+<section class="table" id="t-platform_settings">
+  <header>
+    <h3><code>platform_settings</code></h3>
+    <span class="count">12 fields</span>
+  </header>
+  <p class="summary">Platform-wide settings, changed by HiLabs Admin under Admin → Settings. The table always has exactly one row.</p>
+  <ul class="notes"><li>Every value has an allowed range, checked by the database as well as the API.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Always 1.</td>
+    </tr><tr>
+      <td class="field"><code>hr_invitation_ttl_days</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>7</code></td>
+      <td class="desc">Days a recruiter invitation link works (1–30).</td>
+    </tr><tr>
+      <td class="field"><code>company_invitation_ttl_days</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>14</code></td>
+      <td class="desc">Days a company registration link works (1–60).</td>
+    </tr><tr>
+      <td class="field"><code>apply_completion_threshold</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>50</code></td>
+      <td class="desc">Profile completion % a student needs to apply (0–100).</td>
+    </tr><tr>
+      <td class="field"><code>talent_search_completion_threshold</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>80</code></td>
+      <td class="desc">Profile completion % needed to appear in talent search. Must be at least the apply threshold.</td>
+    </tr><tr>
+      <td class="field"><code>max_applications_per_student_per_day</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>30</code></td>
+      <td class="desc">Applications a student may send per day (1–200).</td>
+    </tr><tr>
+      <td class="field"><code>talent_profile_views_per_company_per_day</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>200</code></td>
+      <td class="desc">Talent profiles a company may open per day (10–5000).</td>
+    </tr><tr>
+      <td class="field"><code>idle_session_timeout_minutes</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>30</code></td>
+      <td class="desc">Minutes of inactivity before sign-out (15–120).</td>
+    </tr><tr>
+      <td class="field"><code>reapply_cooldown_days</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>90</code></td>
+      <td class="desc">Days a student must wait to reapply to the same job after withdrawing (0–365).</td>
+    </tr><tr>
+      <td class="field"><code>version</code></td>
+      <td class="type">integer</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>1</code></td>
+      <td class="desc">Edit counter, increased on every change. The API sends it as the ETag and requires If-Match on edits, so two people cannot overwrite each other.</td>
+    </tr><tr>
+      <td class="field"><code>updated_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who last changed the settings.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-feature_flags">
+  <header>
+    <h3><code>feature_flags</code></h3>
+    <span class="count">5 fields</span>
+  </header>
+  <p class="summary">On/off switches for optional features. A switched-off feature answers 404. Changes take up to 15 seconds to apply.</p>
+  <ul class="notes"><li>invite_to_apply and bulk_stage_moves start on; resume_parsing, ai_match_score and support_messages start off.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>key</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Feature name, e.g. resume_parsing.</td>
+    </tr><tr>
+      <td class="field"><code>enabled</code></td>
+      <td class="type">boolean</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>false</code></td>
+      <td class="desc">Whether it is on.</td>
+    </tr><tr>
+      <td class="field"><code>description</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">What the feature does.</td>
+    </tr><tr>
+      <td class="field"><code>updated_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who last switched it.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-search_filters">
+  <header>
+    <h3><code>search_filters</code></h3>
+    <span class="count">4 fields</span>
+  </header>
+  <p class="summary">Option lists shown in search screens (locations, featured skills, salary bands), managed by HiLabs Admin.</p>
+  
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>key</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Always &quot;default&quot;.</td>
+    </tr><tr>
+      <td class="field"><code>config</code></td>
+      <td class="type">jsonb</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The lists: locations, featured skill IDs and salary bands.</td>
+    </tr><tr>
+      <td class="field"><code>updated_by</code><div class="keys"><a class="key fk" href="#t-users" title="Links to users">→ users</a></div></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who last changed them.</td>
+    </tr><tr>
+      <td class="field"><code>updated_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row last changed (kept current by a database trigger).</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-audit_logs">
+  <header>
+    <h3><code>audit_logs</code></h3>
+    <span class="count">13 fields</span>
+  </header>
+  <p class="summary">Permanent record of important changes: who did what, when, and the values before and after. Written by database triggers and by the API.</p>
+  <ul class="notes"><li>Rows are never edited. The test-data cleanup script deliberately keeps them.</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>id</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">bigserial</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Running number.</td>
+    </tr><tr>
+      <td class="field"><code>actor_user_id</code></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Who made the change. Empty for system actions.</td>
+    </tr><tr>
+      <td class="field"><code>actor_role</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Their role at the time.</td>
+    </tr><tr>
+      <td class="field"><code>action</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">What happened, e.g. company.approve or UPDATE.</td>
+    </tr><tr>
+      <td class="field"><code>target_type</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Kind of record changed, e.g. companies.</td>
+    </tr><tr>
+      <td class="field"><code>target_id</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">ID of the record changed.</td>
+    </tr><tr>
+      <td class="field"><code>company_id</code></td>
+      <td class="type">uuid</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Company involved, so HiLabs HR sees the log for their companies.</td>
+    </tr><tr>
+      <td class="field"><code>before</code></td>
+      <td class="type">jsonb</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Values before the change.</td>
+    </tr><tr>
+      <td class="field"><code>after</code></td>
+      <td class="type">jsonb</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Values after the change.</td>
+    </tr><tr>
+      <td class="field"><code>reason</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Reason given, if any.</td>
+    </tr><tr>
+      <td class="field"><code>request_id</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">API request ID, to match with server logs.</td>
+    </tr><tr>
+      <td class="field"><code>ip</code></td>
+      <td class="type">text</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">IP address of the request.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+<section class="table" id="t-idempotency_keys">
+  <header>
+    <h3><code>idempotency_keys</code></h3>
+    <span class="count">8 fields</span>
+  </header>
+  <p class="summary">Stops the same request being processed twice (for example a double-clicked Apply). The first response is stored for 24 hours and replayed if the request repeats.</p>
+  <ul class="notes"><li>Primary key: scope + key (one row per combination).</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td class="field"><code>scope</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">User + endpoint the key belongs to.</td>
+    </tr><tr>
+      <td class="field"><code>key</code><div class="keys"><span class="key pk">PK</span></div></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">The Idempotency-Key header value sent by the browser.</td>
+    </tr><tr>
+      <td class="field"><code>request_hash</code></td>
+      <td class="type">text</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">Hash of the request body. The same key with a different body is refused.</td>
+    </tr><tr>
+      <td class="field"><code>state</code></td>
+      <td class="type"><a href="#e-idempotency_state">idempotency_state</a></td>
+      <td class="req">Yes</td>
+      <td class="def"><code>IN_PROGRESS</code></td>
+      <td class="desc">IN_PROGRESS or COMPLETED.</td>
+    </tr><tr>
+      <td class="field"><code>response_status</code></td>
+      <td class="type">integer</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">HTTP status of the first response.</td>
+    </tr><tr>
+      <td class="field"><code>response_body</code></td>
+      <td class="type">jsonb</td>
+      <td class="req"><span class="muted">No</span></td>
+      <td class="def"></td>
+      <td class="desc">Body of the first response.</td>
+    </tr><tr>
+      <td class="field"><code>created_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"><code>now</code></td>
+      <td class="desc">When the row was created.</td>
+    </tr><tr>
+      <td class="field"><code>expires_at</code></td>
+      <td class="type">timestamp with time zone</td>
+      <td class="req">Yes</td>
+      <td class="def"></td>
+      <td class="desc">When the record is deleted.</td>
+    </tr></tbody>
+  </table></div>
+  
+</section>
+</section>
+
+  <section class="group" id="enums">
+    <div class="group-head"><span class="num">09</span><div><h2>Value lists (enums)</h2><p>Fields with these types accept only the values listed.</p></div></div>
+    <div class="scroll"><table><thead><tr><th>Type</th><th>Allowed values</th></tr></thead><tbody><tr id="e-allowlist_status"><td><code>allowlist_status</code></td><td><span class="val">AVAILABLE</span> <span class="val">CLAIMED</span> <span class="val">REVOKED</span></td></tr><tr id="e-application_stage"><td><code>application_stage</code></td><td><span class="val">APPLIED</span> <span class="val">UNDER_REVIEW</span> <span class="val">SHORTLISTED</span> <span class="val">INTERVIEW</span> <span class="val">OFFERED</span> <span class="val">HIRED</span> <span class="val">REJECTED</span> <span class="val">WITHDRAWN</span></td></tr><tr id="e-company_onboarding_route"><td><code>company_onboarding_route</code></td><td><span class="val">INVITE_LINK</span> <span class="val">HILABS_CREATED</span></td></tr><tr id="e-company_status"><td><code>company_status</code></td><td><span class="val">PENDING_ADMIN</span> <span class="val">IN_REVIEW</span> <span class="val">ACTIVE</span> <span class="val">REJECTED</span> <span class="val">SUSPENDED</span></td></tr><tr id="e-contact_reveal_stage"><td><code>contact_reveal_stage</code></td><td><span class="val">APPLIED</span> <span class="val">SHORTLISTED</span> <span class="val">INTERVIEW</span> <span class="val">OFFERED</span></td></tr><tr id="e-email_category"><td><code>email_category</code></td><td><span class="val">SECURITY</span> <span class="val">NOTIFICATION</span></td></tr><tr id="e-employment_type"><td><code>employment_type</code></td><td><span class="val">FULL_TIME</span> <span class="val">PART_TIME</span> <span class="val">INTERNSHIP</span> <span class="val">CONTRACT</span></td></tr><tr id="e-experience_level"><td><code>experience_level</code></td><td><span class="val">FRESHER</span> <span class="val">EXPERIENCED</span></td></tr><tr id="e-experience_type"><td><code>experience_type</code></td><td><span class="val">FULL_TIME</span> <span class="val">PART_TIME</span> <span class="val">CONTRACT</span> <span class="val">FREELANCE</span> <span class="val">INTERNSHIP</span> <span class="val">APPRENTICESHIP</span></td></tr><tr id="e-file_purpose"><td><code>file_purpose</code></td><td><span class="val">RESUME</span> <span class="val">PROFILE_PHOTO</span> <span class="val">COMPANY_LOGO</span> <span class="val">ALLOWLIST_CSV</span></td></tr><tr id="e-file_status"><td><code>file_status</code></td><td><span class="val">AWAITING_UPLOAD</span> <span class="val">PENDING</span> <span class="val">READY</span> <span class="val">REJECTED</span></td></tr><tr id="e-idempotency_state"><td><code>idempotency_state</code></td><td><span class="val">IN_PROGRESS</span> <span class="val">COMPLETED</span></td></tr><tr id="e-import_status"><td><code>import_status</code></td><td><span class="val">PROCESSING</span> <span class="val">COMPLETED</span> <span class="val">FAILED</span></td></tr><tr id="e-invitation_status"><td><code>invitation_status</code></td><td><span class="val">PENDING</span> <span class="val">ACCEPTED</span> <span class="val">REVOKED</span></td></tr><tr id="e-job_status"><td><code>job_status</code></td><td><span class="val">DRAFT</span> <span class="val">PUBLISHED</span> <span class="val">CLOSED</span></td></tr><tr id="e-learner_type"><td><code>learner_type</code></td><td><span class="val">ENROLLED</span> <span class="val">PLACEMENT_SUPPORT</span></td></tr><tr id="e-membership_role"><td><code>membership_role</code></td><td><span class="val">COMPANY_ADMIN</span> <span class="val">COMPANY_HR</span></td></tr><tr id="e-membership_status"><td><code>membership_status</code></td><td><span class="val">PENDING</span> <span class="val">ACTIVE</span> <span class="val">REJECTED</span> <span class="val">DEACTIVATED</span></td></tr><tr id="e-one_time_token_purpose"><td><code>one_time_token_purpose</code></td><td><span class="val">STUDENT_REGISTRATION</span> <span class="val">EMAIL_VERIFICATION</span> <span class="val">ACCOUNT_ACTIVATION</span> <span class="val">PASSWORD_RESET</span></td></tr><tr id="e-outbox_status"><td><code>outbox_status</code></td><td><span class="val">PENDING</span> <span class="val">SENDING</span> <span class="val">SENT</span> <span class="val">FAILED</span></td></tr><tr id="e-program_status"><td><code>program_status</code></td><td><span class="val">ACTIVE</span> <span class="val">COMPLETED</span></td></tr><tr id="e-qualification_status"><td><code>qualification_status</code></td><td><span class="val">QUALIFIED</span> <span class="val">NOT_QUALIFIED</span></td></tr><tr id="e-rejection_reason"><td><code>rejection_reason</code></td><td><span class="val">SKILLS_MISMATCH</span> <span class="val">EXPERIENCE_MISMATCH</span> <span class="val">POSITION_FILLED</span> <span class="val">INTERVIEW_NOT_CLEARED</span> <span class="val">NO_SHOW</span> <span class="val">OTHER</span></td></tr><tr id="e-salary_period"><td><code>salary_period</code></td><td><span class="val">HOUR</span> <span class="val">MONTH</span> <span class="val">YEAR</span></td></tr><tr id="e-user_role"><td><code>user_role</code></td><td><span class="val">MASTER_ADMIN</span> <span class="val">PORTAL_HR</span> <span class="val">COMPANY_USER</span> <span class="val">STUDENT</span></td></tr><tr id="e-user_status"><td><code>user_status</code></td><td><span class="val">PENDING_ACTIVATION</span> <span class="val">ACTIVE</span> <span class="val">DEACTIVATED</span></td></tr><tr id="e-virus_scan_status"><td><code>virus_scan_status</code></td><td><span class="val">PENDING</span> <span class="val">CLEAN</span> <span class="val">INFECTED</span> <span class="val">ERROR</span></td></tr><tr id="e-withdrawal_reason"><td><code>withdrawal_reason</code></td><td><span class="val">OFFER_DECLINED</span> <span class="val">ACCEPTED_OTHER_OFFER</span> <span class="val">NOT_INTERESTED</span> <span class="val">OTHER</span></td></tr><tr id="e-work_mode"><td><code>work_mode</code></td><td><span class="val">ONSITE</span> <span class="val">REMOTE</span> <span class="val">HYBRID</span></td></tr></tbody></table></div>
+  </section>
+
+  <footer>Generated 2026-11-13 from <code>backend/src/db/schema</code> by <code>npm run docs:schema</code>. Database rules (state machines, audit triggers, row-level security) are in <code>backend/src/db/migrations/0001_db_invariants.sql</code>.</footer>
+</main>
+</div>
+</body>
+</html>

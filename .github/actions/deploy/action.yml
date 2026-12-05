@@ -1,0 +1,95 @@
+name: Deploy HiLabs Careers
+description: Migrate the database, deploy the API to Render and the site to Vercel, then smoke-test both.
+
+inputs:
+  database-migration-url:
+    description: Session pooler URL (port 5432) of this environment's Supabase project
+    required: true
+  render-api-key:
+    required: true
+  render-service-id:
+    description: The Render web service for this environment (srv-…)
+    required: true
+  vercel-token:
+    required: true
+  vercel-org-id:
+    required: true
+  vercel-project-id:
+    required: true
+  api-url:
+    description: Public origin of the API, e.g. https://careers-api.example.com
+    required: true
+  site-url:
+    description: Public origin of the site, e.g. https://careers.example.com
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: |
+          backend/package-lock.json
+          frontend/package-lock.json
+
+    # Migrations run before the new API starts, so each one must keep the running
+    # version working (add first, remove in a later release).
+    - name: Migrate database
+      shell: bash
+      working-directory: backend
+      env:
+        DATABASE_MIGRATION_URL: ${{ inputs.database-migration-url }}
+      run: |
+        npm ci
+        npx drizzle-kit migrate
+
+    - name: Deploy API to Render
+      shell: bash
+      env:
+        RENDER_API_KEY: ${{ inputs.render-api-key }}
+        SERVICE_ID: ${{ inputs.render-service-id }}
+      run: |
+        api="https://api.render.com/v1/services/$SERVICE_ID/deploys"
+        auth="Authorization: Bearer $RENDER_API_KEY"
+        deploy_id=$(curl -fsS -X POST "$api" -H "$auth" -H 'Content-Type: application/json' \
+          -d "{\"commitId\":\"$GITHUB_SHA\",\"clearCache\":\"do_not_clear\"}" | jq -r .id)
+        echo "Render deploy $deploy_id for $GITHUB_SHA"
+        # Free instances build slowly; allow 25 minutes.
+        for _ in $(seq 1 100); do
+          status=$(curl -fsS "$api/$deploy_id" -H "$auth" | jq -r .status)
+          case "$status" in
+            live) echo "Render deploy is live"; exit 0 ;;
+            build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+              echo "::error::Render deploy ended with status $status"; exit 1 ;;
+          esac
+          echo "status: $status"
+          sleep 15
+        done
+        echo "::error::Render deploy did not finish in time"; exit 1
+
+    - name: Deploy site to Vercel
+      shell: bash
+      working-directory: frontend
+      env:
+        VERCEL_ORG_ID: ${{ inputs.vercel-org-id }}
+        VERCEL_PROJECT_ID: ${{ inputs.vercel-project-id }}
+        VERCEL_TOKEN: ${{ inputs.vercel-token }}
+        VERCEL_TELEMETRY_DISABLED: '1'
+      run: |
+        npm install --global vercel@65
+        # Pulls this project's Production env vars (NEXT_PUBLIC_API_URL) for the build.
+        vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        vercel build --prod --token="$VERCEL_TOKEN"
+        vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+    - name: Smoke test
+      shell: bash
+      env:
+        API_URL: ${{ inputs.api-url }}
+        SITE_URL: ${{ inputs.site-url }}
+      run: |
+        retry="--retry 12 --retry-delay 10 --retry-all-errors"
+        curl -fsS $retry "${API_URL%/}/api/v1/health/ready"; echo
+        curl -fsS $retry -o /dev/null -w "site: HTTP %{http_code}\n" "${SITE_URL%/}/"

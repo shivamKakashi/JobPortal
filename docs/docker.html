@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker for HiLabs Careers</title>
+<style>
+:root {
+  --bg: #ffffff; --paper: #f6f7f9; --ink: #232323; --muted: #61666d; --line: #e2e5ea;
+  --brand: #0074e5; --brand-soft: #e6f1fd; --code: #f1f3f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16181b; --paper: #1d2024; --ink: #e9ebee; --muted: #9aa1aa; --line: #2c3036;
+    --brand: #4da3ff; --brand-soft: #14263d; --code: #23272d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16181b; --paper: #1d2024; --ink: #e9ebee; --muted: #9aa1aa; --line: #2c3036;
+  --brand: #4da3ff; --brand-soft: #14263d; --code: #23272d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+nav {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 20px;
+  background: var(--paper); border-right: 1px solid var(--line);
+}
+nav .brand { font-weight: 700; color: var(--brand); margin-bottom: 18px; }
+nav a { display: block; color: var(--muted); text-decoration: none; padding: 5px 0; font-size: 14px; }
+nav a:hover { color: var(--brand); }
+main { max-width: 880px; padding: 40px 48px 80px; }
+h1 { font-size: 30px; margin: 0 0 8px; border-bottom: 3px solid var(--brand); padding-bottom: 12px; }
+h2 { font-size: 22px; margin: 44px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); scroll-margin-top: 20px; }
+h3 { font-size: 17px; margin: 28px 0 8px; color: var(--brand); scroll-margin-top: 20px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, li { margin: 8px 0; }
+ul, ol { padding-left: 24px; }
+li > ul, li > ol { margin: 4px 0; }
+code { font: 13.5px/1.5 "Roboto Mono", Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 3px; }
+pre { background: var(--code); border: 1px solid var(--line); border-left: 4px solid var(--brand); padding: 14px 16px; overflow-x: auto; border-radius: 4px; }
+pre code { background: none; padding: 0; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--brand-soft); }
+a { color: var(--brand); }
+.note { color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 24px 18px 60px; }
+}
+@media print {
+  .layout { display: block; }
+  nav { display: none; }
+  main { max-width: none; padding: 0; }
+  pre, table, h2, h3 { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">HiLabs Careers</div>
+  <a href="#top">Top</a>
+  <a href="#1-what-is-containerized">1. What is containerized</a>
+        <a href="#2-files-involved">2. Files involved</a>
+        <a href="#3-the-dockerfile-line-by-line">3. The Dockerfile, line by line</a>
+        <a href="#4-backend-dockerignore">4. backend/.dockerignore</a>
+        <a href="#5-how-ci-uses-the-image">5. How CI uses the image</a>
+        <a href="#6-running-the-image-locally">6. Running the image locally</a>
+        <a href="#7-render-setup-production-and-staging">7. Render setup (production and staging)</a>
+        <a href="#8-replicating-this-on-your-own-project">8. Replicating this on your own project</a>
+        <a href="#9-if-you-containerize-the-frontend-later">9. If you containerize the frontend later</a>
+        <a href="#10-troubleshooting">10. Troubleshooting</a>
+        <a href="#11-status-of-this-setup">11. Status of this setup</a>
+</nav>
+<main id="top">
+<h1 id="docker-for-hilabs-careers">Docker for HiLabs Careers</h1>
+<p>This document explains how the backend is packaged as a Docker image, what each file does, how to build and run the image locally, and how to set up the same thing for another project.</p>
+<h2 id="1-what-is-containerized">1. What is containerized</h2>
+<table><thead><tr><th>Part</th><th>Packaged with Docker?</th><th>Where it runs in production</th></tr></thead><tbody><tr><td>Backend (NestJS API and its background workers)</td><td><strong>Yes</strong>, <code>backend/Dockerfile</code></td><td>Render, as a Docker web service</td></tr><tr><td>Frontend (Next.js)</td><td>No</td><td>Vercel, built by Vercel's CLI from <code>frontend/</code></td></tr><tr><td>Database</td><td>No</td><td>Supabase (managed Postgres)</td></tr><tr><td>File storage</td><td>No</td><td>Cloudflare R2 (managed)</td></tr></tbody></table>
+<p>The frontend has no Dockerfile on purpose. Vercel builds Next.js natively and handles its CDN, so a container would add work without benefit. If you ever need to run the frontend yourself, see section 9.</p>
+<p>The backend runs its background workers (email outbox, file scan, CSV import, job deadlines) inside the same process as the API. The container therefore has to be a long-running service. It cannot be a serverless function.</p>
+<h2 id="2-files-involved">2. Files involved</h2>
+<table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody><tr><td><code>backend/Dockerfile</code></td><td>Recipe for the image: install, build, prune, run</td></tr><tr><td><code>backend/.dockerignore</code></td><td>Files kept out of the build context</td></tr><tr><td><code>.github/workflows/ci.yml</code> (job <code>docker</code>)</td><td>Builds the image on every pull request, without pushing it</td></tr><tr><td><code>.github/actions/deploy/action.yml</code> and <code>deploy.yml</code></td><td>Tell Render to deploy the commit; Render builds the image from <code>backend/Dockerfile</code></td></tr><tr><td><code>backend/package.json</code>, <code>backend/package-lock.json</code></td><td>Dependency list; the lock file pins exact versions</td></tr><tr><td><code>backend/tsconfig.build.json</code>, <code>backend/nest-cli.json</code></td><td>Control what <code>npm run build</code> compiles into <code>dist/</code></td></tr></tbody></table>
+<h2 id="3-the-dockerfile-line-by-line">3. The Dockerfile, line by line</h2>
+<pre><code class="language-dockerfile"># syntax=docker/dockerfile:1</code></pre>
+<p>Selects the modern Dockerfile parser. Harmless, and it enables newer features if needed.</p>
+<pre><code class="language-dockerfile">FROM node:22-bookworm-slim AS build</code></pre>
+<p><strong>Stage 1 ("build")</strong> starts from the official Node 22 image on Debian 12 ("bookworm"), in its slim variant. The <code>AS build</code> name lets stage 2 copy files out of it.</p>
+<p>Why Debian, not Alpine: the <code>@node-rs/argon2</code> password-hashing library ships prebuilt native binaries for glibc. Alpine uses musl, and the binary would fail to load, or need a slow compile step.</p>
+<pre><code class="language-dockerfile">WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci</code></pre>
+<p>Copies only the two dependency files first, then installs. Docker caches each step. Because the dependency files change far less often than the source, rebuilds after a code-only change skip this slow step. <code>npm ci</code> installs exactly what the lock file says and fails if the lock file and <code>package.json</code> disagree.</p>
+<pre><code class="language-dockerfile">COPY . .
+RUN npm run build &amp;&amp; npm prune --omit=dev</code></pre>
+<ul><li><code>COPY . .</code> copies the source. <code>.dockerignore</code> filters out <code>node_modules</code>, <code>.env</code> and others (section 4).</li><li><code>npm run build</code> runs <code>nest build</code>, which compiles TypeScript from <code>src/</code> into <code>dist/</code> (see <code>backend/nest-cli.json</code>).</li><li><code>npm prune --omit=dev</code> deletes development-only packages (TypeScript, Jest, drizzle-kit and so on) from <code>node_modules</code>. The result is the smaller set the running app needs.</li></ul>
+<pre><code class="language-dockerfile">FROM node:22-bookworm-slim</code></pre>
+<p><strong>Stage 2 (runtime)</strong> starts again from a clean base image. Nothing from stage 1 is included unless it is copied explicitly. Compilers, source files and dev tools stay behind.</p>
+<pre><code class="language-dockerfile">ENV NODE_ENV=production
+WORKDIR /app</code></pre>
+<p>Sets production mode. NestJS and the config code read <code>NODE_ENV</code>; in production, Swagger is off and the migration-only dev module is disabled.</p>
+<pre><code class="language-dockerfile">COPY --from=build --chown=node:node /app/package.json ./
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist</code></pre>
+<p>Copies the three things the app needs from stage 1:</p>
+<ul><li><code>package.json</code> (Node reads it for the module type)</li><li><code>node_modules</code> (production dependencies only, after the prune)</li><li><code>dist</code> (the compiled JavaScript)</li></ul>
+<p><code>--chown=node:node</code> makes the files owned by the non-root user (step below).</p>
+<pre><code class="language-dockerfile">USER node</code></pre>
+<p>Runs the process as the <code>node</code> user that the base image provides. If the app were compromised, the attacker would not get root inside the container.</p>
+<pre><code class="language-dockerfile">EXPOSE 4000</code></pre>
+<p>Documents the default port. It does not publish the port. The app reads <code>PORT</code> from the environment (<code>src/config/env.ts</code>, default 4000). Render sets <code>PORT</code> itself, usually 10000.</p>
+<pre><code class="language-dockerfile">CMD ["node", "dist/main.js"]</code></pre>
+<p>The command that runs when the container starts. <code>dist/main.js</code> is the entry point produced by <code>nest build</code>. <code>src/main.ts</code> loads <code>.env</code> only when the file exists; in a container, values come from the environment.</p>
+<h3 id="what-the-image-does-not-contain">What the image does not contain</h3>
+<ul><li>No <code>.env</code> file. Secrets are supplied at run time (section 6).</li><li>No source code, tests, Postman files, or <code>.storage/</code> local uploads.</li><li>No ClamAV. Virus scanning is turned off in the free-tier setup (<code>VIRUS_SCANNER=none</code>).</li></ul>
+<h2 id="4-backend-dockerignore">4. <code>backend/.dockerignore</code></h2>
+<p>The <code>.dockerignore</code> file lists paths that are never sent to the build. This matters for three reasons:</p>
+<ul><li><strong>Speed:</strong> <code>node_modules</code> (hundreds of MB) would otherwise be uploaded to the Docker daemon each time.</li><li><strong>Correctness:</strong> a Windows-built <code>node_modules</code> contains binaries that will not run on Linux.</li><li><strong>Security:</strong> <code>.env</code> contains secrets. If it were in the build context it could end up in an image layer, and anyone with the image could read it.</li></ul>
+<table><thead><tr><th>Entry</th><th>Reason</th></tr></thead><tbody><tr><td><code>node_modules</code></td><td>Rebuilt inside the container with <code>npm ci</code></td></tr><tr><td><code>dist</code></td><td>Rebuilt inside the container</td></tr><tr><td><code>.env</code>, <code>.env.*</code> (but not <code>.env.example</code>)</td><td>Secrets, supplied at run time</td></tr><tr><td><code>.storage</code></td><td>Local development uploads</td></tr><tr><td><code>coverage</code>, <code>*.log</code></td><td>Generated output</td></tr><tr><td><code>postman</code></td><td>Test collections; not needed in production</td></tr><tr><td><code>Dockerfile</code>, <code>.dockerignore</code></td><td>Not needed inside the image</td></tr></tbody></table>
+<h2 id="5-how-ci-uses-the-image">5. How CI uses the image</h2>
+<p><code>ci.yml</code> contains the job <code>docker</code>:</p>
+<pre><code class="language-yaml">- uses: docker/setup-buildx-action@v3
+- uses: docker/build-push-action@v6
+  with:
+    context: backend
+    push: false
+    cache-from: type=gha
+    cache-to: type=gha,mode=max</code></pre>
+<ul><li><code>context: backend</code> sends the <code>backend/</code> folder to the build, filtered by its <code>.dockerignore</code>.</li><li><code>push: false</code> means the image is built and thrown away. This catches broken Dockerfiles on pull requests without publishing anything.</li><li><code>cache-from</code> / <code>cache-to: type=gha</code> stores layers in GitHub's cache, so later builds are faster.</li></ul>
+<p>Render builds the image from the same Dockerfile, when <code>deploy.yml</code> asks it to deploy a commit. Render's service is configured with <strong>Root Directory: <code>backend</code></strong> and <strong>Language: Docker</strong>, which makes it find <code>backend/Dockerfile</code>.</p>
+<h2 id="6-running-the-image-locally">6. Running the image locally</h2>
+<p>You need Docker Desktop (Windows, macOS) or Docker Engine (Linux).</p>
+<p><strong>Build</strong> (from the repository root):</p>
+<pre><code class="language-bash">docker build -t hilabs-careers-api:local ./backend</code></pre>
+<p><code>-t</code> names the image. <code>./backend</code> is the build context, the same folder CI uses.</p>
+<p><strong>Run</strong>, passing the variables from a file that you keep outside git:</p>
+<pre><code class="language-bash">docker run --rm -p 4000:4000 --env-file backend/.env.docker hilabs-careers-api:local</code></pre>
+<ul><li><code>--rm</code> deletes the container when it stops.</li><li><code>-p 4000:4000</code> makes the container's port 4000 reachable at <code>localhost:4000</code>.</li><li><code>--env-file</code> loads <code>KEY=value</code> lines into the container's environment. The file is not copied into the image.</li></ul>
+<p><code>backend/.env.docker</code> is a copy of <code>backend/.env</code> with the values for a container. Two changes matter:</p>
+<ul><li><code>DATABASE_URL</code> must point to a database the container can reach. <code>localhost</code> inside a container means the container itself, so use <code>host.docker.internal</code> for a database on your machine, or the Supabase URL.</li><li>Set <code>COOKIE_SECURE=false</code> only for plain <code>http://localhost</code> testing. Keep it <code>true</code> everywhere else.</li></ul>
+<p><strong>Check it works:</strong></p>
+<pre><code class="language-bash">curl http://localhost:4000/api/v1/health/live
+curl http://localhost:4000/api/v1/health/ready</code></pre>
+<ul><li><code>/health/live</code> returns <code>{"status":"ok"}</code> if the process is running.</li><li><code>/health/ready</code> also checks the database. It returns 503 when the database is unreachable.</li></ul>
+<p><strong>Inspect and stop:</strong></p>
+<pre><code class="language-bash">docker ps                     # running containers
+docker logs -f &lt;container&gt;    # follow logs
+docker stop &lt;container&gt;       # stop it (the --rm flag removes it)</code></pre>
+<p><strong>Check the image size and user:</strong></p>
+<pre><code class="language-bash">docker images hilabs-careers-api:local
+docker run --rm --entrypoint sh hilabs-careers-api:local -c 'id; ls'</code></pre>
+<p><code>id</code> should show <code>uid=1000(node)</code>, not root. <code>ls</code> should show only <code>dist</code>, <code>node_modules</code>, and <code>package.json</code>.</p>
+<h2 id="7-render-setup-production-and-staging">7. Render setup (production and staging)</h2>
+<p>Set once per environment, in the Render dashboard:</p>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Language</td><td>Docker</td></tr><tr><td>Root Directory</td><td><code>backend</code></td></tr><tr><td>Health Check Path</td><td><code>/api/v1/health/live</code></td></tr><tr><td>Auto-Deploy</td><td>Off (GitHub Actions deploys)</td></tr></tbody></table>
+<p>Environment variables are entered in Render, not in the image. The full list is in <code>docs/deployment.md</code>.</p>
+<p>Deploys are triggered by <code>.github/actions/deploy/action.yml</code>, which calls Render's API with the commit SHA. Render builds the image from that commit, so the image always matches code that passed CI.</p>
+<h2 id="8-replicating-this-on-your-own-project">8. Replicating this on your own project</h2>
+<p>Use these steps for another NestJS (or any Node) service. Adjust the names.</p>
+<ol><li><p><strong>Make sure the app builds and starts from <code>dist/</code>.</strong></p><ul><li><code>npm run build</code> must produce a compiled entry point, here <code>dist/main.js</code>.</li><li>Check locally with <code>NODE_ENV=production node dist/main.js</code>.</li></ul></li><li><p><strong>Keep only runtime dependencies in <code>dependencies</code>.</strong></p><ul><li><p>Anything the running app imports must be in <code>dependencies</code>, not <code>devDependencies</code>. Here, <code>dotenv</code> was moved there because <code>main.ts</code> imports it at startup. A missing module only shows up after the image is built, so test the production install:</p><pre><code class="language-bash">npm ci --omit=dev &amp;&amp; node -e "require('./dist/main.js')"</code></pre><p>(Supply the required environment variables first, or the app will exit with a config error. That error is expected here and proves the modules loaded.)</p></li></ul></li><li><p><strong>Pick the base image.</strong></p><ul><li>Use <code>node:&lt;major&gt;-bookworm-slim</code>, not Alpine, if you use native packages with prebuilt binaries (argon2, sharp, bcrypt, and similar).</li></ul></li><li><p><strong>Write <code>Dockerfile</code>:</strong></p><pre><code class="language-dockerfile">FROM node:22-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build &amp;&amp; npm prune --omit=dev
+
+FROM node:22-bookworm-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /app/package.json ./
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
+USER node
+EXPOSE 4000
+CMD ["node", "dist/main.js"]</code></pre></li><li><strong>Write <code>.dockerignore</code></strong> next to it, excluding at least <code>node_modules</code>, <code>dist</code>, <code>.env*</code> (with <code>!.env.example</code>), and any local storage folder.</li><li><p><strong>Build and run it:</strong></p><pre><code class="language-bash">docker build -t my-api:local ./backend
+docker run --rm -p 4000:4000 --env-file backend/.env.docker my-api:local</code></pre></li><li><strong>Add a build check to CI</strong> (the <code>docker</code> job in section 5). Use <code>push: false</code> on pull requests.</li><li><strong>Host it.</strong> On Render, create a Web Service with Language Docker, the correct Root Directory, and a health check path. Set environment variables there, not in the image.</li><li><p><strong>Check the image is not leaking secrets:</strong></p><pre><code class="language-bash">docker history --no-trunc my-api:local | grep -i secret
+docker run --rm --entrypoint sh my-api:local -c 'ls -la /app'</code></pre><p>No <code>.env</code> file should appear.</p></li></ol>
+<h2 id="9-if-you-containerize-the-frontend-later">9. If you containerize the frontend later</h2>
+<p>The frontend is not containerized now. To do it, you would need:</p>
+<ul><li><code>output: 'standalone'</code> in <code>frontend/next.config.ts</code>, which makes Next.js produce a minimal server bundle.</li><li>A two-stage Dockerfile similar to the backend's, copying <code>.next/standalone</code>, <code>.next/static</code> and <code>public</code>, then running <code>node server.js</code>.</li><li><code>NEXT_PUBLIC_API_URL</code> passed as a <strong>build argument</strong> (<code>ARG</code>), because Next.js bakes <code>NEXT_PUBLIC_*</code> values into the JavaScript at build time. A run-time variable would not change the built site.</li></ul>
+<p>Keeping the frontend on Vercel avoids all of this, which is why it was left out.</p>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>Cannot find module 'dotenv'</code> (or another package) at start-up</td><td>The package is in <code>devDependencies</code>, so <code>npm prune --omit=dev</code> removed it</td><td>Move it to <code>dependencies</code> and rebuild</td></tr><tr><td><code>Invalid environment configuration:</code> listing variables</td><td><code>--env-file</code> missing or wrong path</td><td>Check the path; variables must be <code>KEY=value</code> with no quotes around the whole line</td></tr><tr><td><code>Error: connect ECONNREFUSED 127.0.0.1:5432</code></td><td><code>localhost</code> inside the container is the container itself</td><td>Use <code>host.docker.internal</code> (local) or the real database host</td></tr><tr><td><code>exec format error</code></td><td>Image built for the wrong CPU, e.g. ARM Mac image run on x86 Render</td><td>Build with <code>docker buildx build --platform linux/amd64 ...</code></td></tr><tr><td><code>/health/ready</code> returns 503</td><td>Database not reachable from the container or wrong <code>DATABASE_URL</code></td><td>Test the URL from the host first; check Supabase's pooler port (6543 for the app)</td></tr><tr><td>Build is slow every time</td><td><code>COPY . .</code> before <code>npm ci</code>, or a missing <code>.dockerignore</code></td><td>Keep the two-step copy in section 3 and check <code>.dockerignore</code></td></tr><tr><td>Container exits immediately</td><td>Crash at start-up; the reason is in the logs</td><td><code>docker logs &lt;container&gt;</code></td></tr></tbody></table>
+<h2 id="11-status-of-this-setup">11. Status of this setup</h2>
+<ul><li>The Dockerfile and <code>.dockerignore</code> are written and the production-only dependency load was tested without Docker.</li><li><strong>The image has not yet been built on a machine with Docker installed.</strong> Docker is not installed on the development computer. The first CI run (the <code>docker</code> job on a pull request) is the first real build. Run the commands in section 6 before relying on it.</li></ul>
+</main>
+</div>
+</body>
+</html>

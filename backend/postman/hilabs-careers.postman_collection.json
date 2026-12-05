@@ -1,0 +1,5275 @@
+{
+  "info": {
+    "name": "HiLabs Careers API",
+    "description": "PRD v4 & API Contract. Success responses are `{ data, meta }`; errors are RFC 9457 `application/problem+json`.\n\n**Testing here:** call `POST /auth/login` (or activate an account). The access token from the response is\napplied to Authorize automatically, and the refresh cookie is stored by the browser, so `POST /auth/refresh` works too.\nAccess tokens last 10 minutes; call refresh to get a new one.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const etag = pm.response.headers.get('ETag');",
+          "if (etag) pm.collectionVariables.set('etag', etag);",
+          "try {",
+          "  const body = pm.response.json();",
+          "  const data = body && body.data;",
+          "  if (data && data.accessToken) {",
+          "    pm.collectionVariables.set('accessToken', data.accessToken);",
+          "    console.log('accessToken saved');",
+          "  }",
+          "  if (data && !Array.isArray(data) && pm.request.method === 'POST' && pm.response.code === 201) {",
+          "    Object.keys(data).filter((k) => /Id$/.test(k) && typeof data[k] === \"string\").forEach((k) => {",
+          "      pm.collectionVariables.set(k, data[k]);",
+          "      console.log(k + ' saved');",
+          "    });",
+          "  }",
+          "} catch (e) { /* non-JSON or empty (204) response */ }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1",
+      "description": "API root"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "Set automatically from login, refresh and activation responses"
+    },
+    {
+      "key": "email",
+      "value": "you@example.com",
+      "description": "Account email for login and email-based requests"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "description": "Current password"
+    },
+    {
+      "key": "currentPassword",
+      "value": "{{password}}",
+      "description": "Password change: the current password"
+    },
+    {
+      "key": "newPassword",
+      "value": "",
+      "description": "At least 12 characters and not a known breached password"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "description": "One-time token from an email link (reset, verification, activation)"
+    },
+    {
+      "key": "etag",
+      "value": "",
+      "description": "Set automatically from the last ETag header; sent as If-Match"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "description": "Path parameter \"notificationId\""
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "description": "Path parameter \"sessionId\""
+    },
+    {
+      "key": "fileId",
+      "value": "",
+      "description": "Path parameter \"fileId\""
+    },
+    {
+      "key": "programId",
+      "value": "",
+      "description": "Path parameter \"programId\""
+    },
+    {
+      "key": "importId",
+      "value": "",
+      "description": "Path parameter \"importId\""
+    },
+    {
+      "key": "entryId",
+      "value": "",
+      "description": "Path parameter \"entryId\""
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "description": "Path parameter \"userId\""
+    },
+    {
+      "key": "invitationId",
+      "value": "",
+      "description": "Path parameter \"invitationId\""
+    },
+    {
+      "key": "assignedPortalHrId",
+      "value": "",
+      "description": "Saved automatically when a response returns assignedPortalHrId"
+    },
+    {
+      "key": "companyId",
+      "value": "",
+      "description": "Path parameter \"companyId\""
+    },
+    {
+      "key": "domainId",
+      "value": "",
+      "description": "Path parameter \"domainId\""
+    },
+    {
+      "key": "logoFileId",
+      "value": "",
+      "description": "Saved automatically when a response returns logoFileId"
+    },
+    {
+      "key": "requestId",
+      "value": "",
+      "description": "Path parameter \"requestId\""
+    },
+    {
+      "key": "photoFileId",
+      "value": "",
+      "description": "Saved automatically when a response returns photoFileId"
+    },
+    {
+      "key": "profilePhotoFileId",
+      "value": "",
+      "description": "Saved automatically when a response returns profilePhotoFileId"
+    },
+    {
+      "key": "skillId",
+      "value": "",
+      "description": "Saved automatically when a response returns skillId"
+    },
+    {
+      "key": "id",
+      "value": "",
+      "description": "Path parameter \"id\""
+    },
+    {
+      "key": "credentialId",
+      "value": "",
+      "description": "Saved automatically when a response returns credentialId"
+    },
+    {
+      "key": "resumeId",
+      "value": "",
+      "description": "Path parameter \"resumeId\""
+    },
+    {
+      "key": "mergeIntoSkillId",
+      "value": "",
+      "description": "Saved automatically when a response returns mergeIntoSkillId"
+    },
+    {
+      "key": "jobId",
+      "value": "",
+      "description": "Path parameter \"jobId\""
+    },
+    {
+      "key": "applicationId",
+      "value": "",
+      "description": "Path parameter \"applicationId\""
+    },
+    {
+      "key": "noteId",
+      "value": "",
+      "description": "Path parameter \"noteId\""
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "description": "Path parameter \"studentId\""
+    },
+    {
+      "key": "portalHrUserId",
+      "value": "",
+      "description": "Saved automatically when a response returns portalHrUserId"
+    },
+    {
+      "key": "targetId",
+      "value": "",
+      "description": "Saved automatically when a response returns targetId"
+    },
+    {
+      "key": "flagKey",
+      "value": "",
+      "description": "Path parameter \"flagKey\""
+    },
+    {
+      "key": "featuredSkillId",
+      "value": "",
+      "description": "Saved automatically when a response returns featuredSkillId"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Process is up",
+          "request": {
+            "method": "GET",
+            "description": "_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/live",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "live"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Database is reachable",
+          "request": {
+            "method": "GET",
+            "description": "503 SERVICE_UNAVAILABLE when it is not.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "GET",
+            "description": "Newest first.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "unreadOnly",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "unread-count"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Email preferences per event",
+          "request": {
+            "method": "GET",
+            "description": "In-app is always on; security email cannot be turned off.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "preferences"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Change email preferences",
+          "request": {
+            "method": "PUT",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "preferences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": [\n    {\n      \"type\": \"Example type\",\n      \"emailEnabled\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark one read",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/:notificationId/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                ":notificationId",
+                "read"
+              ],
+              "variable": [
+                {
+                  "key": "notificationId",
+                  "value": "{{notificationId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "description": "Returns an access token and sets the HttpOnly refresh cookie. 401 INVALID_CREDENTIALS; 423 ACCOUNT_LOCKED after 5 failures (15 min).\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rotate the refresh cookie",
+          "request": {
+            "method": "POST",
+            "description": "Uses the refresh cookie (no body). Reusing an old refresh token revokes the session (401 REFRESH_TOKEN_REUSED).\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sign out this session",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sign out every session",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout-all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "My signed-in sessions (P1)",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sign out one session (P1)",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions/:sessionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions",
+                ":sessionId"
+              ],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "{{sessionId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request a password-reset email",
+          "request": {
+            "method": "POST",
+            "description": "Always 202 with the same message, whether or not the email exists.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password-reset/request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password-reset",
+                "request"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set a new password with a reset token",
+          "request": {
+            "method": "POST",
+            "description": "Signs out all sessions. 410 LINK_EXPIRED for used or expired tokens.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password-reset/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password-reset",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "description": "Keeps this session and signs out all others.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password/change",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password",
+                "change"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{currentPassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Confirm email verification",
+          "request": {
+            "method": "POST",
+            "description": "_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/email-verification/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "email-verification",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Resend the verification email",
+          "request": {
+            "method": "POST",
+            "description": "Always 202 with the same message.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/email-verification/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "email-verification",
+                "resend"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Describe an activation link",
+          "request": {
+            "method": "GET",
+            "description": "Shows whose account the link activates, before a password is set.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/account-activations/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-activations",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Activate an account",
+          "request": {
+            "method": "POST",
+            "description": "Sets the password, signs in and returns an access token.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account-activations/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-activations",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "Start an upload",
+          "request": {
+            "method": "POST",
+            "description": "Returns a signed uploadUrl (15 min). PUT the bytes there with the given headers, then call complete.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/files/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                "uploads"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"RESUME\",\n  \"filename\": \"Example filename\",\n  \"contentType\": \"Example content type\",\n  \"sizeBytes\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Finish an upload",
+          "request": {
+            "method": "POST",
+            "description": "Queues the type check and virus scan. Poll GET /files/{fileId}.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/files/:fileId/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                ":fileId",
+                "complete"
+              ],
+              "variable": [
+                {
+                  "key": "fileId",
+                  "value": "{{fileId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "File status",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/files/:fileId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                ":fileId"
+              ],
+              "variable": [
+                {
+                  "key": "fileId",
+                  "value": "{{fileId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete a file",
+          "request": {
+            "method": "DELETE",
+            "description": "409 RESUME_IN_USE while a resume or application uses it.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/files/:fileId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                ":fileId"
+              ],
+              "variable": [
+                {
+                  "key": "fileId",
+                  "value": "{{fileId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Signed download link (5 min)",
+          "request": {
+            "method": "GET",
+            "description": "409 FILE_SCAN_PENDING while scanning; 422 FILE_REJECTED; 404 without access.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/files/:fileId/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                ":fileId",
+                "download"
+              ],
+              "variable": [
+                {
+                  "key": "fileId",
+                  "value": "{{fileId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Student signup",
+      "item": [
+        {
+          "name": "Request a signup link",
+          "request": {
+            "method": "POST",
+            "description": "Always 202 with the same message.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/student-registrations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "student-registrations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Describe a signup link",
+          "request": {
+            "method": "GET",
+            "description": "Email and prefilled names. 410 LINK_EXPIRED when used or expired.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/student-registrations/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "student-registrations",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Finish signup",
+          "request": {
+            "method": "POST",
+            "description": "Creates the verified student account and signs in. 409 ALLOWLIST_UNAVAILABLE.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/student-registrations/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "student-registrations",
+                "complete"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Example first name\",\n  \"lastName\": \"Example last name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Programs",
+      "item": [
+        {
+          "name": "Program catalog",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/programs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "programs"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a program",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/programs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "programs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"Example code\",\n  \"name\": \"Example name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rename a program or mark it COMPLETED",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/programs/:programId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "programs",
+                ":programId"
+              ],
+              "variable": [
+                {
+                  "key": "programId",
+                  "value": "{{programId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin: students",
+      "item": [
+        {
+          "name": "Import an allowlist CSV",
+          "request": {
+            "method": "POST",
+            "description": "Upload with POST /files/uploads (purpose ALLOWLIST_CSV) first. Columns: email, firstName, lastName, rollNumber, learnerType, programCode, cohort, batchYear.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/student-email-imports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "student-email-imports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fileId\": \"{{fileId}}\",\n  \"programCode\": \"Example program code\",\n  \"cohort\": \"Example cohort\",\n  \"learnerType\": \"ENROLLED\",\n  \"batchYear\": 1990\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Import status and per-row report",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/student-email-imports/:importId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "student-email-imports",
+                ":importId"
+              ],
+              "variable": [
+                {
+                  "key": "importId",
+                  "value": "{{importId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List allowlist entries",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/student-allowlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "student-allowlist"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "learnerType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "programId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cohort",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "batchYear",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "query",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add one email to the allowlist",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/student-allowlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "student-allowlist"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"firstName\": \"Example first name\",\n  \"lastName\": \"Example last name\",\n  \"rollNumber\": \"Example roll number\",\n  \"learnerType\": \"ENROLLED\",\n  \"programCode\": \"Example program code\",\n  \"cohort\": \"Example cohort\",\n  \"batchYear\": 1990\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Revoke an AVAILABLE entry",
+          "request": {
+            "method": "POST",
+            "description": "Never deletes an existing account.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/student-allowlist/:entryId/revocation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "student-allowlist",
+                ":entryId",
+                "revocation"
+              ],
+              "variable": [
+                {
+                  "key": "entryId",
+                  "value": "{{entryId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Deactivate a student",
+          "request": {
+            "method": "POST",
+            "description": "Signs out every session.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/students/:userId/deactivation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "students",
+                ":userId",
+                "deactivation"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reactivate a student",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/students/:userId/reactivation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "students",
+                ":userId",
+                "reactivation"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Fix program, cohort, batch year or learner type",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/students/:userId/enrollment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "students",
+                ":userId",
+                "enrollment"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"learnerType\": \"ENROLLED\",\n  \"programCode\": \"Example program code\",\n  \"programId\": \"{{programId}}\",\n  \"cohort\": \"Example cohort\",\n  \"batchYear\": 1990\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "A student's reapply grants",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/students/:studentId/reapply-grants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "students",
+                ":studentId",
+                "reapply-grants"
+              ],
+              "variable": [
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Allow one more application to a job",
+          "request": {
+            "method": "POST",
+            "description": "Used once; lapses after 14 days.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/students/:studentId/reapply-grants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "students",
+                ":studentId",
+                "reapply-grants"
+              ],
+              "variable": [
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": \"{{jobId}}\",\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin: companies",
+      "item": [
+        {
+          "name": "List company invitations",
+          "request": {
+            "method": "GET",
+            "description": "HiLabs HR sees the ones they sent.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/company-registration-invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "company-registration-invitations"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invite a company (Route A)",
+          "request": {
+            "method": "POST",
+            "description": "The link is only emailed. Expiry from companyInvitationTtlDays.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/company-registration-invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "company-registration-invitations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposedCompanyName\": \"Example proposed company name\",\n  \"contactEmail\": \"Example contact email\",\n  \"preApproved\": false,\n  \"note\": \"Example note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Revoke a company invitation",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/company-registration-invitations/:invitationId/revocation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "company-registration-invitations",
+                ":invitationId",
+                "revocation"
+              ],
+              "variable": [
+                {
+                  "key": "invitationId",
+                  "value": "{{invitationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extend a company invitation",
+          "request": {
+            "method": "POST",
+            "description": "New expiry and a new emailed link.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/company-registration-invitations/:invitationId/extension",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "company-registration-invitations",
+                ":invitationId",
+                "extension"
+              ],
+              "variable": [
+                {
+                  "key": "invitationId",
+                  "value": "{{invitationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List companies",
+          "request": {
+            "method": "GET",
+            "description": "HiLabs HR sees assigned companies.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "query",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "assignedPortalHrId",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a company (Route B)",
+          "request": {
+            "method": "POST",
+            "description": "Company is ACTIVE; the admin gets an activation link.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"website\": \"https://example.com\",\n  \"location\": \"Example location\",\n  \"linkedinUrl\": \"https://example.com\",\n  \"gstin\": \"Example gstin\",\n  \"emailDomains\": [\n    \"Example email domains\"\n  ],\n  \"admin\": {\n    \"name\": \"Example name\",\n    \"email\": \"{{email}}\"\n  },\n  \"verificationChecklist\": {\n    \"websiteChecked\": false,\n    \"linkedinChecked\": false,\n    \"gstinChecked\": false\n  },\n  \"note\": \"Example note\",\n  \"assignedPortalHrId\": \"{{assignedPortalHrId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Company detail for HiLabs",
+          "request": {
+            "method": "GET",
+            "description": "Includes checklist, domains and members. ETag for permissions.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/:companyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                ":companyId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve or reject a company",
+          "request": {
+            "method": "POST",
+            "description": "Only from IN_REVIEW; otherwise 409 INVALID_TRANSITION.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/:companyId/verification-decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                ":companyId",
+                "verification-decision"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"Example reason\",\n  \"verificationChecklist\": {\n    \"websiteChecked\": false,\n    \"linkedinChecked\": false,\n    \"gstinChecked\": false\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Suspend a company",
+          "request": {
+            "method": "POST",
+            "description": "Signs out every member and hides its jobs.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/:companyId/suspension",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                ":companyId",
+                "suspension"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reactivate a suspended company",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/:companyId/reactivation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                ":companyId",
+                "reactivation"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mark a company domain verified",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/:companyId/domains/:domainId/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                ":companyId",
+                "domains",
+                ":domainId",
+                "verification"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "domainId",
+                  "value": "{{domainId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Contact reveal stage and talent scope",
+          "request": {
+            "method": "PATCH",
+            "description": "Audited; company admins are notified.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/:companyId/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                ":companyId",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactRevealStage\": \"APPLIED\",\n  \"talentScope\": {\n    \"batchYears\": [\n      1990\n    ],\n    \"programIds\": [\n      \"{{programId}}\"\n    ],\n    \"cohorts\": [\n      \"Example cohorts\"\n    ],\n    \"learnerTypes\": [\n      \"ENROLLED\"\n    ]\n  },\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company signup",
+      "item": [
+        {
+          "name": "Describe a company invitation link",
+          "request": {
+            "method": "GET",
+            "description": "_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/company-registration-invitations/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company-registration-invitations",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register a company from an invitation",
+          "request": {
+            "method": "POST",
+            "description": "Same email as invited → IN_REVIEW (or ACTIVE if pre-approved); a different email gets a verification link first.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company-registrations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company-registrations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invitationToken\": \"Example invitation token\",\n  \"name\": \"Example name\",\n  \"website\": \"https://example.com\",\n  \"location\": \"Example location\",\n  \"linkedinUrl\": \"https://example.com\",\n  \"gstin\": \"Example gstin\",\n  \"emailDomains\": [\n    \"Example email domains\"\n  ],\n  \"adminName\": \"Example admin name\",\n  \"adminEmail\": \"Example admin email\",\n  \"adminPassword\": \"Example admin password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company team",
+      "item": [
+        {
+          "name": "Company profile",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit company profile",
+          "request": {
+            "method": "PATCH",
+            "description": "Company Admin. Needs If-Match.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"website\": \"https://example.com\",\n  \"location\": \"Example location\",\n  \"linkedinUrl\": \"https://example.com\",\n  \"gstin\": \"Example gstin\",\n  \"description\": \"Example description\",\n  \"industry\": \"Example industry\",\n  \"sizeRange\": \"Example size range\",\n  \"logoFileId\": \"{{logoFileId}}\",\n  \"restrictHrInvitesToDomains\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Company members",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "members"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Deactivate a member",
+          "request": {
+            "method": "POST",
+            "description": "409 LAST_ADMIN for the last active admin.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/members/:userId/deactivation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "members",
+                ":userId",
+                "deactivation"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Change a member role",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/members/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "members",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"COMPANY_ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "HR invitations",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/hr-invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "hr-invitations"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invite HR",
+          "request": {
+            "method": "POST",
+            "description": "409 INVITATION_ALREADY_PENDING / ALREADY_A_MEMBER, 422 EMAIL_DOMAIN_NOT_ALLOWED, 403 COMPANY_NOT_ACTIVE.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/hr-invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "hr-invitations"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"membershipRole\": \"COMPANY_ADMIN\",\n  \"preApproved\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Revoke an HR invitation",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/hr-invitations/:invitationId/revocation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "hr-invitations",
+                ":invitationId",
+                "revocation"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "invitationId",
+                  "value": "{{invitationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resend an HR invitation",
+          "request": {
+            "method": "POST",
+            "description": "New link; the old one stops working.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/hr-invitations/:invitationId/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "hr-invitations",
+                ":invitationId",
+                "resend"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "invitationId",
+                  "value": "{{invitationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pending membership requests",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/membership-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "membership-requests"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve or reject a membership request",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/membership-requests/:requestId/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "membership-requests",
+                ":requestId",
+                "decision"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "requestId",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Company email domains",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/domains",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "domains"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add an email domain",
+          "request": {
+            "method": "POST",
+            "description": "Free-mail domains → 422 EMAIL_DOMAIN_NOT_ALLOWED.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/domains",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "domains"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domain\": \"Example domain\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove an email domain",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/domains/:domainId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "domains",
+                ":domainId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "domainId",
+                  "value": "{{domainId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "My recruiter profile",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/company-users/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company-users",
+                "me",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit my recruiter profile",
+          "request": {
+            "method": "PATCH",
+            "description": "Needs If-Match.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company-users/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company-users",
+                "me",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"designation\": \"Example designation\",\n  \"phone\": \"Example phone\",\n  \"linkedinUrl\": \"https://example.com\",\n  \"photoFileId\": \"{{photoFileId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Describe an HR invitation",
+          "request": {
+            "method": "GET",
+            "description": "Company name and the locked email.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hr-invitations/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hr-invitations",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Accept an HR invitation",
+          "request": {
+            "method": "POST",
+            "description": "New users set name and password; existing accounts confirm with their password. PENDING unless pre-approved.\n\n_Public: no access token needed._",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/hr-invitations/:token/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hr-invitations",
+                ":token",
+                "accept"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"password\": \"{{password}}\",\n  \"designation\": \"Example designation\",\n  \"phone\": \"Example phone\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Student profile",
+      "item": [
+        {
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "description": "Includes read-only learner fields and totalExperienceMonths. ETag.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit my profile",
+          "request": {
+            "method": "PATCH",
+            "description": "Needs If-Match. experienceYears/Months are not accepted (422).\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Example first name\",\n  \"lastName\": \"Example last name\",\n  \"phone\": \"Example phone\",\n  \"headline\": \"Example headline\",\n  \"bio\": \"Example bio\",\n  \"location\": \"Example location\",\n  \"dateOfBirth\": \"2025-01-15\",\n  \"profilePhotoFileId\": \"{{profilePhotoFileId}}\",\n  \"profileData\": {\n    \"githubUrl\": \"https://example.com\",\n    \"linkedinUrl\": \"https://example.com\",\n    \"portfolioUrl\": \"https://example.com\"\n  },\n  \"experienceLevel\": \"FRESHER\",\n  \"discoverable\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Profile completion",
+          "request": {
+            "method": "GET",
+            "description": "Weighted score with per-section detail (PRD §4).\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/profile/completion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "profile",
+                "completion"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Job preferences",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "preferences"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace job preferences",
+          "request": {
+            "method": "PUT",
+            "description": "Needs If-Match.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "preferences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferredLocations\": [\n    \"Example preferred locations\"\n  ],\n  \"workModes\": [\n    \"ONSITE\"\n  ],\n  \"employmentTypes\": [\n    \"FULL_TIME\"\n  ],\n  \"expectedSalaryMin\": 0,\n  \"expectedSalaryCurrency\": \"INR\",\n  \"availableFrom\": \"2025-01-15\",\n  \"openToRelocate\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "My skills",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "skills"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace my skills",
+          "request": {
+            "method": "PUT",
+            "description": "Needs If-Match. Up to 50 catalog skill ids.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "skills"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skillIds\": [\n    \"{{skillId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List educations",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/educations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "educations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add an education",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/educations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "educations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"institution\": \"Example institution\",\n  \"degree\": \"Example degree\",\n  \"fieldOfStudy\": \"Example field of study\",\n  \"startDate\": \"2025-01-15\",\n  \"endDate\": \"2025-01-15\",\n  \"grade\": \"Example grade\",\n  \"description\": \"Example description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit an education",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/educations/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "educations",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"institution\": \"Example institution\",\n  \"degree\": \"Example degree\",\n  \"fieldOfStudy\": \"Example field of study\",\n  \"startDate\": \"2025-01-15\",\n  \"endDate\": \"2025-01-15\",\n  \"grade\": \"Example grade\",\n  \"description\": \"Example description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete an education",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/educations/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "educations",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List experiences",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/experiences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "experiences"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add an experience",
+          "request": {
+            "method": "POST",
+            "description": "A current role has no end date; otherwise end ≥ start (422 INVALID_DATE_RANGE).\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/experiences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "experiences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Example company name\",\n  \"title\": \"Example title\",\n  \"type\": \"FULL_TIME\",\n  \"location\": \"Example location\",\n  \"startDate\": \"2025-01-15\",\n  \"endDate\": \"2025-01-15\",\n  \"isCurrent\": false,\n  \"description\": \"Example description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit an experience",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/experiences/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "experiences",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Example company name\",\n  \"title\": \"Example title\",\n  \"type\": \"FULL_TIME\",\n  \"location\": \"Example location\",\n  \"startDate\": \"2025-01-15\",\n  \"endDate\": \"2025-01-15\",\n  \"isCurrent\": false,\n  \"description\": \"Example description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete an experience",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/experiences/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "experiences",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List projects",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "projects"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a project",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "projects"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Example title\",\n  \"description\": \"Example description\",\n  \"url\": \"https://example.com\",\n  \"repoUrl\": \"https://example.com\",\n  \"technologies\": [\n    \"Example technologies\"\n  ],\n  \"startDate\": \"2025-01-15\",\n  \"endDate\": \"2025-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit a project",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/projects/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "projects",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Example title\",\n  \"description\": \"Example description\",\n  \"url\": \"https://example.com\",\n  \"repoUrl\": \"https://example.com\",\n  \"technologies\": [\n    \"Example technologies\"\n  ],\n  \"startDate\": \"2025-01-15\",\n  \"endDate\": \"2025-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a project",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/projects/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "projects",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List certifications",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/certifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "certifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a certification",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/certifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "certifications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"issuer\": \"Example issuer\",\n  \"issueDate\": \"2025-01-15\",\n  \"expiryDate\": \"2025-01-15\",\n  \"credentialId\": \"{{credentialId}}\",\n  \"credentialUrl\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit a certification",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/certifications/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "certifications",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"issuer\": \"Example issuer\",\n  \"issueDate\": \"2025-01-15\",\n  \"expiryDate\": \"2025-01-15\",\n  \"credentialId\": \"{{credentialId}}\",\n  \"credentialUrl\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a certification",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/certifications/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "certifications",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "My resumes",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "resumes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a resume",
+          "request": {
+            "method": "POST",
+            "description": "Upload with purpose RESUME first. The first resume becomes current.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "resumes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fileId\": \"{{fileId}}\",\n  \"label\": \"Example label\",\n  \"makeCurrent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Make a resume current",
+          "request": {
+            "method": "PUT",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/resumes/:resumeId/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "resumes",
+                ":resumeId",
+                "current"
+              ],
+              "variable": [
+                {
+                  "key": "resumeId",
+                  "value": "{{resumeId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Parsed resume (P2)",
+          "request": {
+            "method": "GET",
+            "description": "Text, contact details, links, catalog skills and sections. Needs the resume_parsing flag.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/resumes/:resumeId/parsed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "resumes",
+                ":resumeId",
+                "parsed"
+              ],
+              "variable": [
+                {
+                  "key": "resumeId",
+                  "value": "{{resumeId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete a resume",
+          "request": {
+            "method": "DELETE",
+            "description": "409 RESUME_IN_USE when current or used by an open application.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/resumes/:resumeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "resumes",
+                ":resumeId"
+              ],
+              "variable": [
+                {
+                  "key": "resumeId",
+                  "value": "{{resumeId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skills",
+      "item": [
+        {
+          "name": "Search the skill catalog",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "skills"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "query",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a catalog skill",
+          "request": {
+            "method": "POST",
+            "description": "409 SKILL_ALREADY_EXISTS for a duplicate name.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "skills"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rename or merge a skill",
+          "request": {
+            "method": "PATCH",
+            "description": "Merging moves every student and job to the target skill.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/skills/:skillId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "skills",
+                ":skillId"
+              ],
+              "variable": [
+                {
+                  "key": "skillId",
+                  "value": "{{skillId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"mergeIntoSkillId\": \"{{mergeIntoSkillId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Search open jobs",
+          "request": {
+            "method": "GET",
+            "description": "Students only see jobs whose eligibility includes them.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "query",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "skillIds",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "workMode",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "employmentType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "location",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "companyId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "postedAfter",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Job detail",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobs/:jobId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                ":jobId"
+              ],
+              "variable": [
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "My saved jobs",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/saved-jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "saved-jobs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save a job",
+          "request": {
+            "method": "PUT",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/saved-jobs/:jobId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "saved-jobs",
+                ":jobId"
+              ],
+              "variable": [
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unsave a job",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/saved-jobs/:jobId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "saved-jobs",
+                ":jobId"
+              ],
+              "variable": [
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company jobs",
+      "item": [
+        {
+          "name": "Company's jobs",
+          "request": {
+            "method": "GET",
+            "description": "Every status, with application counts.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a job (DRAFT)",
+          "request": {
+            "method": "POST",
+            "description": "Returns an ETag.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Example title\",\n  \"description\": \"Example description\",\n  \"employmentType\": \"FULL_TIME\",\n  \"workMode\": \"ONSITE\",\n  \"locations\": [\n    \"Example locations\"\n  ],\n  \"openings\": 1,\n  \"salary\": {\n    \"min\": 0,\n    \"max\": 0,\n    \"currency\": \"INR\",\n    \"period\": \"HOUR\",\n    \"visible\": false\n  },\n  \"skills\": [\n    {\n      \"skillId\": \"{{skillId}}\",\n      \"mandatory\": false\n    }\n  ],\n  \"minExperienceMonths\": 0,\n  \"countInternships\": false,\n  \"eligibility\": {\n    \"batchYears\": [\n      1990\n    ],\n    \"programIds\": [\n      \"{{programId}}\"\n    ],\n    \"learnerTypes\": [\n      \"ENROLLED\"\n    ]\n  },\n  \"applicationDeadline\": \"2026-11-30T20:00:16Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "One company job",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs/:jobId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs",
+                ":jobId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit a job",
+          "request": {
+            "method": "PATCH",
+            "description": "Needs If-Match. Changing skills or experience reruns qualification for open applications.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs/:jobId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs",
+                ":jobId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Example title\",\n  \"description\": \"Example description\",\n  \"employmentType\": \"FULL_TIME\",\n  \"workMode\": \"ONSITE\",\n  \"locations\": [\n    \"Example locations\"\n  ],\n  \"openings\": 1,\n  \"salary\": {\n    \"min\": 0,\n    \"max\": 0,\n    \"currency\": \"INR\",\n    \"period\": \"HOUR\",\n    \"visible\": false\n  },\n  \"skills\": [\n    {\n      \"skillId\": \"{{skillId}}\",\n      \"mandatory\": false\n    }\n  ],\n  \"minExperienceMonths\": 0,\n  \"countInternships\": false,\n  \"eligibility\": {\n    \"batchYears\": [\n      0\n    ],\n    \"programIds\": [\n      \"{{programId}}\"\n    ],\n    \"learnerTypes\": [\n      \"ENROLLED\"\n    ]\n  },\n  \"applicationDeadline\": \"2026-11-30T20:00:16Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a draft",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs/:jobId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs",
+                ":jobId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publish a draft",
+          "request": {
+            "method": "POST",
+            "description": "Needs an ACTIVE company, a future deadline and at least 1 skill.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs/:jobId/publication",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs",
+                ":jobId",
+                "publication"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Close a published job",
+          "request": {
+            "method": "POST",
+            "description": "Applications stay so the pipeline can finish.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs/:jobId/closure",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs",
+                ":jobId",
+                "closure"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Duplicate a job as a new draft",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs/:jobId/copies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs",
+                ":jobId",
+                "copies"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Applications (student)",
+      "item": [
+        {
+          "name": "Apply to a job",
+          "request": {
+            "method": "POST",
+            "description": "resumeId defaults to the current resume. Errors: 422 PROFILE_INCOMPLETE (missingSections), 422 JOB_DEADLINE_PASSED, 409 JOB_NOT_OPEN, 409 FILE_SCAN_PENDING, 422 FILE_REJECTED, 409 APPLICATION_ALREADY_EXISTS, 409 REAPPLY_COOLDOWN (availableFrom).\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jobs/:jobId/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                ":jobId",
+                "applications"
+              ],
+              "variable": [
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resumeId\": \"{{resumeId}}\",\n  \"coverLetter\": \"Example cover letter\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "My applications",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/me/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "me",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "stage",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "One of my applications",
+          "request": {
+            "method": "GET",
+            "description": "Includes stage history (no internal reason codes).\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applications/:applicationId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":applicationId"
+              ],
+              "variable": [
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Withdraw",
+          "request": {
+            "method": "POST",
+            "description": "Any stage before HIRED; at OFFERED the reason is recorded as OFFER_DECLINED.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/:applicationId/withdrawal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":applicationId",
+                "withdrawal"
+              ],
+              "variable": [
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"OFFER_DECLINED\",\n  \"note\": \"Example note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recruiter pipeline",
+      "item": [
+        {
+          "name": "A job's applicants",
+          "request": {
+            "method": "GET",
+            "description": "sort=matchScore needs the ai_match_score flag (P2).\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/jobs/:jobId/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "jobs",
+                ":jobId",
+                "applications"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "stage",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "qualification",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "query",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "learnerType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "batchYear",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "One application",
+          "request": {
+            "method": "GET",
+            "description": "contact is null before the company reveal stage. ETag.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/:applicationId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                ":applicationId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Stage history",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/:applicationId/stage-transitions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                ":applicationId",
+                "stage-transitions"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Move an applicant",
+          "request": {
+            "method": "POST",
+            "description": "Needs If-Match. Forward only (skips allowed); REJECTED from any open stage with a reasonCode.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/:applicationId/stage-transitions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                ":applicationId",
+                "stage-transitions"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toStage\": \"APPLIED\",\n  \"reasonCode\": \"SKILLS_MISMATCH\",\n  \"messageToCandidate\": \"Example message to candidate\",\n  \"notify\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Move many applicants (P1)",
+          "request": {
+            "method": "POST",
+            "description": "Each item succeeds or fails on its own.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/stage-transitions/bulk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                "stage-transitions",
+                "bulk"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationIds\": [\n    \"{{applicationId}}\"\n  ],\n  \"toStage\": \"APPLIED\",\n  \"reasonCode\": \"SKILLS_MISMATCH\",\n  \"messageToCandidate\": \"Example message to candidate\",\n  \"notify\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Private notes",
+          "request": {
+            "method": "GET",
+            "description": "Visible to the company only.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/:applicationId/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                ":applicationId",
+                "notes"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a note",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/:applicationId/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                ":applicationId",
+                "notes"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Example body\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit my note",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/:applicationId/notes/:noteId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                ":applicationId",
+                "notes",
+                ":noteId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                },
+                {
+                  "key": "noteId",
+                  "value": "{{noteId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Example body\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete my note",
+          "request": {
+            "method": "DELETE",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/applications/:applicationId/notes/:noteId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "applications",
+                ":applicationId",
+                "notes",
+                ":noteId"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "applicationId",
+                  "value": "{{applicationId}}"
+                },
+                {
+                  "key": "noteId",
+                  "value": "{{noteId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Talent search",
+      "item": [
+        {
+          "name": "Search talent",
+          "request": {
+            "method": "GET",
+            "description": "Discoverable, active students at or above the talent threshold, inside the company talentScope.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/talent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "talent"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "skillIds",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "programId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "learnerType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cohort",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "batchYear",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "minTotalExperienceMonths",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "location",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "query",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Student public profile",
+          "request": {
+            "method": "GET",
+            "description": "No email, phone or date of birth. Views are logged and capped per company per day.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/:studentId/public-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                ":studentId",
+                "public-profile"
+              ],
+              "variable": [
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invite a student to apply (P1)",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/talent/:studentId/job-invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "talent",
+                ":studentId",
+                "job-invitations"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                },
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": \"{{jobId}}\",\n  \"message\": \"Example message\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin: operations",
+      "item": [
+        {
+          "name": "HiLabs staff",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "staff"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a HiLabs staff account",
+          "request": {
+            "method": "POST",
+            "description": "PENDING_ACTIVATION; they get an activation link.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "staff"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example name\",\n  \"email\": \"{{email}}\",\n  \"role\": \"PORTAL_HR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Deactivate a staff account",
+          "request": {
+            "method": "POST",
+            "description": "Revokes their sessions and lists companies to reassign.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/staff/:userId/deactivation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "staff",
+                ":userId",
+                "deactivation"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reactivate a staff account",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/staff/:userId/reactivation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "staff",
+                ":userId",
+                "reactivation"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Assign a company to a HiLabs HR",
+          "request": {
+            "method": "PUT",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/:companyId/assignment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                ":companyId",
+                "assignment"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"portalHrUserId\": \"{{portalHrUserId}}\",\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Platform settings",
+          "request": {
+            "method": "GET",
+            "description": "HiLabs HR read-only. ETag.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/platform-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "platform-settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Change platform settings",
+          "request": {
+            "method": "PATCH",
+            "description": "Needs If-Match. Every change is audited.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{etag}}",
+                "description": "ETag from the last GET of this resource"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/platform-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "platform-settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hrInvitationTtlDays\": 1,\n  \"companyInvitationTtlDays\": 1,\n  \"applyCompletionThreshold\": 0,\n  \"talentSearchCompletionThreshold\": 0,\n  \"maxApplicationsPerStudentPerDay\": 1,\n  \"talentProfileViewsPerCompanyPerDay\": 10,\n  \"idleSessionTimeoutMinutes\": 15,\n  \"reapplyCooldownDays\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Audit log",
+          "request": {
+            "method": "GET",
+            "description": "HiLabs HR sees rows about their assigned companies only.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/audit-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "actorId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "targetType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "targetId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "action",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "companyId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Override (P1)",
+          "request": {
+            "method": "POST",
+            "description": "Bypasses state machines with a written reason (20+ characters); audited and the company is notified. Application overrides are HiLabs Admin only.\n\n_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "8–128 characters; replays return the first response"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/overrides",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "overrides"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"APPLICATION\",\n  \"targetId\": \"{{targetId}}\",\n  \"action\": \"SET_STAGE\",\n  \"payload\": {},\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Feature flags",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/feature-flags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "feature-flags"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Switch a feature flag",
+          "request": {
+            "method": "PATCH",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/feature-flags/:flagKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "feature-flags",
+                ":flagKey"
+              ],
+              "variable": [
+                {
+                  "key": "flagKey",
+                  "value": "{{flagKey}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false,\n  \"description\": \"Example description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Dashboard counts (P2)",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "metrics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search filter options (P2)",
+          "request": {
+            "method": "GET",
+            "description": "_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/search-filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "search-filters"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace search filter options (P2)",
+          "request": {
+            "method": "PUT",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/search-filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "search-filters"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locations\": [\n    \"Example locations\"\n  ],\n  \"featuredSkillIds\": [\n    \"{{featuredSkillId}}\"\n  ],\n  \"salaryBands\": [\n    {\n      \"label\": \"Example label\",\n      \"min\": 0,\n      \"max\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Support messages",
+      "item": [
+        {
+          "name": "Messages with HiLabs",
+          "request": {
+            "method": "GET",
+            "description": "Company Admins and the assigned HiLabs HR. Needs the support_messages flag.\n\n_Requires {{accessToken}}._",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/support-messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "support-messages"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send a message",
+          "request": {
+            "method": "POST",
+            "description": "_Requires {{accessToken}}._",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/:companyId/support-messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                ":companyId",
+                "support-messages"
+              ],
+              "variable": [
+                {
+                  "key": "companyId",
+                  "value": "{{companyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Example body\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

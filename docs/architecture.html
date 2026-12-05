@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiLabs Careers Architecture</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6470; --line: #dde2e8; --soft: #f5f7fa;
+    --accent: #1f5eff; --accent-soft: #e8efff; --code: #0f172a; --code-fg: #e2e8f0;
+    --ok: #0f7b4b; --warn: #a15c00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1216; --fg: #e6e9ee; --muted: #9aa4b2; --line: #2a313b; --soft: #161b22;
+      --accent: #7aa2ff; --accent-soft: #1a2440; --code: #0b0f14; --code-fg: #d6deeb;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 16px 80px; }
+  header.cover { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 28px; }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 8px; }
+  h2 { font-size: 22px; margin: 44px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); font-size: 16px; max-width: 760px; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  nav.toc { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 20px 0; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc a { color: var(--fg); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 600; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; background: var(--soft); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); color: var(--code-fg); border-radius: 10px; padding: 16px 18px; overflow-x: auto; font: 12.5px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; margin: 10px 0 16px; }
+  pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--bg); }
+  .card h4 { margin: 0 0 6px; font-size: 14px; }
+  .card p, .card li { font-size: 13.5px; color: var(--muted); }
+  .card ul { margin: 4px 0 0; padding-left: 18px; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: 2px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 14px; }
+  .flow span { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .flow b { color: var(--muted); font-weight: 400; }
+  .note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 640px) { h1 { font-size: 27px; } nav.toc ol { columns: 1; } th, td { padding: 6px; } }
+  @media print {
+    :root { --bg: #fff; --fg: #111; --soft: #f4f6f8; --code: #f4f6f8; --code-fg: #111; }
+    body { font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    h2 { break-before: auto; break-after: avoid; }
+    h3, h4 { break-after: avoid; }
+    pre, table, .card, .flow { break-inside: avoid; }
+    pre { border: 1px solid #d6dbe1; white-space: pre-wrap; font-size: 8.5pt; overflow: visible; }
+    a { color: inherit; text-decoration: none; }
+    @page { margin: 16mm 14mm; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="cover">
+  <div class="eyebrow">Architecture overview</div>
+  <h1>HiLabs Careers: how the project fits together</h1>
+  <p class="lead">A closed job portal for HiLabs learners and HiLabs partner companies. This document explains who uses it, how the code is laid out, how the backend is built, what the database holds, and how the main flows work from request to response.</p>
+  <div class="meta">Backend: complete, all endpoints of PRD v4.1 &amp; API Contract (175 incl. health and dev) · Frontend: next · Updated 1 Nov 2026</div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#what">What it is and who uses it</a></li>
+    <li><a href="#stack">Technology</a></li>
+    <li><a href="#folders">Folder structure</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#modules">Backend modules</a></li>
+    <li><a href="#database">Database</a></li>
+    <li><a href="#flows">How things flow</a></li>
+    <li><a href="#conventions">API conventions</a></li>
+    <li><a href="#ops">Workers, flags and settings</a></li>
+    <li><a href="#next">Status and next steps</a></li>
+  </ol>
+</nav>
+
+<section id="what">
+<h2>1. What it is and who uses it</h2>
+<p>Only HiLabs learners can sign up as students, and only HiLabs partner companies can hire. HiLabs staff control who gets in on both sides: HiLabs HR imports the student list and approves each company.</p>
+<table>
+  <thead><tr><th>Person</th><th>Account role</th><th>Main jobs</th></tr></thead>
+  <tbody>
+    <tr><td>HiLabs Admin</td><td><code>MASTER_ADMIN</code></td><td>Creates HiLabs HR accounts, platform settings, feature flags, audit log, overrides</td></tr>
+    <tr><td>HiLabs HR</td><td><code>PORTAL_HR</code></td><td>Imports the student allowlist, onboards and approves companies, programs, skills</td></tr>
+    <tr><td>Company Admin</td><td><code>COMPANY_USER</code> + <code>COMPANY_ADMIN</code></td><td>Company profile, invites and approves HR, everything an HR can do</td></tr>
+    <tr><td>Company HR</td><td><code>COMPANY_USER</code> + <code>COMPANY_HR</code></td><td>Posts jobs, reviews applicants, moves stages, private notes, searches talent</td></tr>
+    <tr><td>Student</td><td><code>STUDENT</code></td><td>Builds a profile, uploads resumes, saves and applies to jobs, tracks or withdraws applications</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="stack">
+<h2>2. Technology</h2>
+<div class="grid">
+  <div class="card"><h4>Frontend</h4><p>Next.js (App Router), TypeScript. Runs at <code>localhost:3000</code> in development.</p></div>
+  <div class="card"><h4>Backend</h4><p>NestJS 11 on Node.js and Express 5, TypeScript, Zod for input checks, Drizzle ORM.</p></div>
+  <div class="card"><h4>Database</h4><p>Supabase Postgres, used as plain Postgres. Supabase Auth is not used; login lives in the API.</p></div>
+  <div class="card"><h4>Files</h4><p>Cloudflare R2, private bucket. Browsers upload and download through short-lived signed links.</p></div>
+  <div class="card"><h4>Email</h4><p>Resend, behind a provider interface. A console provider prints emails during development.</p></div>
+  <div class="card"><h4>Security</h4><p>argon2id passwords, 10-minute JWT access tokens, rotating refresh cookie, optional ClamAV scanning.</p></div>
+</div>
+</section>
+
+<section id="folders">
+<h2>3. Folder structure</h2>
+<pre><code>JobPortal/
+├── backend/                  NestJS API (finished)
+│   ├── src/
+│   │   ├── main.ts           starts the server: security headers, cookies, CORS, /api/v1, Swagger
+│   │   ├── app.module.ts     wires every module plus the global guards and filters
+│   │   ├── config/env.ts     reads and validates .env (won't start on a bad value)
+│   │   ├── common/           rules shared by every endpoint
+│   │   │   ├── security/     auth guard, JWT, passwords, roles, company access
+│   │   │   ├── http/         response format, paging cursors, ETag, Idempotency-Key, rate limits, Swagger
+│   │   │   ├── errors/       error-code list (PRD §9) and the standard error format
+│   │   │   ├── validation/   Zod input checks
+│   │   │   ├── audit/        audit-log helper
+│   │   │   └── context/      who is calling, request id
+│   │   ├── db/
+│   │   │   ├── schema/       the tables, written in TypeScript (Drizzle)
+│   │   │   ├── migrations/   0000 tables · 0001 triggers and lock-down · 0002 P1/P2 tables
+│   │   │   └── db.service.ts every write runs in a transaction tagged with the caller
+│   │   └── modules/          one folder per feature (section 5)
+│   ├── scripts/              seed-master-admin.ts, export-postman.ts
+│   ├── postman/              generated Postman collection
+│   └── .env / .env.example
+├── frontend/                 Next.js (next step)
+└── docs/                     this document</code></pre>
+<p>Each feature module has the same three kinds of file: a <strong>controller</strong> (HTTP routes and input checks), a <strong>service</strong> (business rules and database work) and a <strong>module</strong> (wiring).</p>
+</section>
+
+<section id="architecture">
+<h2>4. Architecture</h2>
+<pre><code> Browser (Next.js, localhost:3000)
+     │  JSON over HTTPS · access token in a header · refresh token in an HttpOnly cookie
+     ▼
+ NestJS API (localhost:4000/api/v1)
+  ├ Middleware    request id → security headers → cookies → JSON parsing → CORS
+  ├ Guards        login check (JWT + live session) → role check → rate limit
+  ├ Pipes         Zod checks the input → 422 with a list of field errors
+  ├ Controllers → Services
+  ├ Interceptors  Idempotency-Key replay · wrap the response as { data, meta }
+  └ Error filter  every error becomes the standard format with an error code
+     │
+     ├──► Supabase Postgres   all data; triggers enforce rules and write the audit log
+     ├──► Cloudflare R2       files, through signed links
+     ├──► Resend              email, sent from a queue
+     └──► ClamAV (optional)   virus scanning
+
+ Background workers (same server process)
+   email queue · file scan · CSV import · job deadlines and reminders</code></pre>
+<div class="note">The database is the last line of defence. Even if the API had a bug, Postgres triggers would still refuse an invalid status change, removing a company's last admin, or a non-staff user changing company permissions.</div>
+</section>
+
+<section id="modules">
+<h2>5. Backend modules</h2>
+<table>
+  <thead><tr><th>Module</th><th>PRD</th><th>What it owns</th></tr></thead>
+  <tbody>
+    <tr><td><code>auth</code></td><td>§7.1</td><td>Login, refresh, logout, sessions, password reset and change, email verification, account activation, <code>/auth/me</code></td></tr>
+    <tr><td><code>allowlist</code></td><td>§7.2</td><td>Student signup, allowlist CSV import (worker), programs, deactivating or editing a student</td></tr>
+    <tr><td><code>companies</code></td><td>§7.3–7.4</td><td>Both onboarding routes, approve/reject/suspend, permissions, team, HR invitations, domains, recruiter profile</td></tr>
+    <tr><td><code>files</code></td><td>§7.5</td><td>Signed upload links, type check and virus scan (worker), signed downloads, R2 or local storage</td></tr>
+    <tr><td><code>students</code></td><td>§7.6</td><td>Profile, weighted completion score, sections, skills catalog, resumes, resume parsing (P2)</td></tr>
+    <tr><td><code>jobs</code></td><td>§7.7</td><td>Job search, company jobs, publishing, saved jobs, qualification label, deadline worker</td></tr>
+    <tr><td><code>applications</code></td><td>§7.6, §7.8</td><td>Applying, withdrawing, reapply grants, pipeline, notes, bulk moves, talent search, invite to apply, match score (P2)</td></tr>
+    <tr><td><code>notifications</code></td><td>§7.9</td><td>In-app notices, read state, per-event email preferences</td></tr>
+    <tr><td><code>email</code></td><td>§5.4</td><td>Templates, email outbox and its worker, Resend or console</td></tr>
+    <tr><td><code>admin</code></td><td>§7.10</td><td>Staff accounts, company assignment, settings, audit log, overrides, flags, metrics, search filters, support messages</td></tr>
+    <tr><td><code>settings</code></td><td>§10.1</td><td>Cached platform settings and feature flags</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="database">
+<h2>6. Database</h2>
+<p>37 tables in Supabase Postgres, in seven groups.</p>
+<pre><code>IDENTITY    users ─┬─ refresh_sessions ── refresh_tokens
+                   └─ one_time_tokens            (emailed links: signup, verify, activate, reset)
+
+STUDENTS    programs ── student_allowlist_entries ── student_email_imports
+            users ── student_profiles ─┬─ educations · experiences · projects · certifications
+                                       ├─ student_skills ── skills
+                                       ├─ student_preferences
+                                       └─ student_resumes ── files ── resume_parses
+
+COMPANIES   company_registration_invitations ── companies ─┬─ company_domains
+                                                           ├─ company_memberships ── users
+                                                           ├─ hr_invitations
+                                                           └─ company_user_profiles
+
+HIRING      companies ── jobs ─┬─ job_skills ── skills
+                               ├─ saved_jobs · job_invitations · reapply_grants
+                               └─ applications ─┬─ application_stage_history
+                                                └─ application_notes
+            talent_profile_views
+
+PLATFORM    notifications · notification_preferences · email_outbox · idempotency_keys
+            audit_logs · platform_settings · feature_flags · search_filters · support_messages</code></pre>
+
+<h3>Rules the database enforces itself</h3>
+<div class="grid">
+  <div class="card"><h4>Status rules</h4><p>Companies, memberships, jobs and applications only change status in allowed ways. An application never moves backwards and never reopens once finished.</p></div>
+  <div class="card"><h4>Company rules</h4><p>The last company admin can't be removed or demoted. Only HiLabs staff can change company status, contact reveal or talent scope.</p></div>
+  <div class="card"><h4>One open application</h4><p>A student can hold one open application per job; after withdrawing they may apply again (subject to the 90-day rule).</p></div>
+  <div class="card"><h4>Audit log</h4><p>Important changes are recorded with before and after copies and who made them. Passwords and tokens are never stored there.</p></div>
+  <div class="card"><h4>API-only access</h4><p>Row Level Security is on with no policies, so Supabase's public data API can read nothing. Only the API's connection can.</p></div>
+  <div class="card"><h4>Who did it</h4><p>Every write runs in a transaction that tells Postgres the caller's id, role and request id, so triggers can check roles and fill the audit log.</p></div>
+</div>
+</section>
+
+<section id="flows">
+<h2>7. How things flow</h2>
+
+<h3>One request, start to finish: a student applies</h3>
+<pre><code>POST /jobs/:id/applications   + Bearer token + Idempotency-Key
+ → auth guard: valid token? session still active? user ACTIVE? role STUDENT?
+ → rate limit (30 applications a day) → Zod checks the body
+ → idempotency: same key seen before? replay the first response
+ → service, in one transaction:
+     job visible and eligible? → open? → before the deadline? → profile ≥ 50%? → clean resume?
+     → no open application? → reapply cooldown or HiLabs grant?
+     → save a snapshot of the profile + compute QUALIFIED / NOT_QUALIFIED
+     → insert the application + its first history row
+     → in-app notices + queued emails to the student and the company
+ → triggers check the stage rule and write the audit row
+ → 201 { data, meta }</code></pre>
+
+<h3>Logging in and staying logged in</h3>
+<div class="flow"><span>Login</span><b>→</b><span>10-minute access token</span><b>+</b><span>30-day refresh cookie</span><b>→</b><span>/auth/refresh issues a new pair</span><b>→</b><span>old refresh token dies</span></div>
+<p>If an old refresh token is ever used again, the whole session is signed out and the user gets a security email. Five wrong passwords lock the account for 15 minutes.</p>
+
+<h3>Student signup (verify first)</h3>
+<div class="flow"><span>HiLabs HR imports CSV</span><b>→</b><span>student enters email</span><b>→</b><span>same reply for every email</span><b>→</b><span>link emailed (24 h)</span><b>→</b><span>student sets password</span><b>→</b><span>account created, already verified</span></div>
+
+<h3>Company onboarding</h3>
+<div class="flow"><span>Route A: HiLabs invitation link</span><b>→</b><span>company registers</span><b>→</b><span>IN_REVIEW</span><b>→</b><span>HiLabs approves</span><b>→</b><span>ACTIVE</span></div>
+<div class="flow"><span>Route B: HiLabs creates company</span><b>→</b><span>ACTIVE</span><b>→</b><span>admin gets activation link</span></div>
+<div class="flow"><span>Company Admin invites HR</span><b>→</b><span>HR accepts</span><b>→</b><span>admin approves (or invite was pre-approved)</span></div>
+
+<h3>File upload</h3>
+<div class="flow"><span>POST /files/uploads</span><b>→</b><span>browser PUTs to R2</span><b>→</b><span>POST /files/:id/complete</span><b>→</b><span>worker checks real type + scans</span><b>→</b><span>READY or REJECTED</span></div>
+
+<h3>Hiring</h3>
+<div class="flow"><span>Job DRAFT</span><b>→</b><span>PUBLISHED</span><b>→</b><span>students apply</span><b>→</b><span>APPLIED → UNDER_REVIEW → SHORTLISTED → INTERVIEW → OFFERED → HIRED</span></div>
+<p>Recruiters may skip forward but never move back; REJECTED is allowed from any open stage with a reason code. Contact details appear from SHORTLISTED (HiLabs can change this per company). The student can withdraw before HIRED. Jobs close automatically at their deadline.</p>
+
+<h3>Email</h3>
+<div class="flow"><span>business change + email_outbox row (same transaction)</span><b>→</b><span>worker every 5 s</span><b>→</b><span>security mail first, within the daily cap</span><b>→</b><span>Resend</span></div>
+</section>
+
+<section id="conventions">
+<h2>8. API conventions</h2>
+<table>
+  <thead><tr><th>Rule</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td>Response format</td><td>Success: <code>{ data, meta: { requestId, timestamp } }</code>. Lists add <code>meta.nextCursor</code>.</td></tr>
+    <tr><td>Errors</td><td>RFC 9457 problem format with a fixed <code>code</code> from the PRD §9 registry. The frontend reacts to the code, never the message text.</td></tr>
+    <tr><td>Validation</td><td>Wrong or unknown fields return 422 <code>VALIDATION_ERROR</code> with a per-field <code>errors[]</code> list.</td></tr>
+    <tr><td><code>Idempotency-Key</code></td><td>Required on requests that create something. A retry with the same key replays the first answer for 24 hours.</td></tr>
+    <tr><td><code>If-Match</code></td><td>Required when editing a versioned record (profile, skills, preferences, company, job, application, settings). Missing → 428; stale → 412.</td></tr>
+    <tr><td>Paging</td><td>Signed cursors: <code>?limit=20&amp;cursor=…</code>, limit 1–100.</td></tr>
+    <tr><td>Rate limits</td><td>Login 10 per 15 min; signup and resets 5 per hour per IP; uploads 30 per hour; applying 30 per day; everything else 300 per minute.</td></tr>
+  </tbody>
+</table>
+<p>The full contract is browsable in Swagger at <code>/api/docs</code> and importable into Postman from <code>backend/postman/</code>.</p>
+</section>
+
+<section id="ops">
+<h2>9. Workers, flags and settings</h2>
+<table>
+  <thead><tr><th>Worker</th><th>Runs every</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td>Email outbox</td><td>5 s</td><td>Sends queued email under the daily cap, security mail first</td></tr>
+    <tr><td>File scan</td><td>2 s</td><td>Checks each upload's real type, virus-scans it, marks it READY or REJECTED and tells the uploader</td></tr>
+    <tr><td>Allowlist import</td><td>3 s</td><td>Turns an uploaded CSV into allowlist entries with a per-row report</td></tr>
+    <tr><td>Job deadlines</td><td>60 s</td><td>Closes jobs at their deadline; 48-hour reminders for saved jobs</td></tr>
+  </tbody>
+</table>
+<h3>Feature flags</h3>
+<p><code>invite_to_apply</code> and <code>bulk_stage_moves</code> start on. The P2 features <code>resume_parsing</code>, <code>ai_match_score</code> and <code>support_messages</code> start off; HiLabs Admin switches them on.</p>
+<h3>Platform settings (HiLabs Admin)</h3>
+<p>HR invitation expiry (7 days), company invitation expiry (14 days), apply threshold (50%), talent search threshold (80%), applications per student per day (30), profile views per company per day (200), idle session timeout (30 min), reapply cooldown (90 days).</p>
+</section>
+
+<section id="next">
+<h2>10. Status and next steps</h2>
+<div class="grid">
+  <div class="card"><h4>Done <span class="pill">Backend</span></h4><ul><li>All 149 endpoints (P0, P1, P2)</li><li>231 end-to-end checks passing</li><li>Swagger and Postman collection</li><li>Migrations applied on Supabase</li></ul></div>
+  <div class="card"><h4>Before production</h4><ul><li>Rate limiter to Redis or Postgres</li><li>ClamAV scanning and R2 storage on</li><li>Verified email domain in Resend</li><li>OCR for scanned resumes</li></ul></div>
+  <div class="card"><h4>Next <span class="pill">Frontend</span></h4><ul><li>Next.js app and API client</li><li>Pages for emailed links</li><li>Student, company and HiLabs dashboards</li></ul></div>
+</div>
+</section>
+
+<footer>HiLabs Careers · Architecture overview · Source of truth for behaviour: PRD v4.1 &amp; API Contract and <code>backend/README.md</code>.</footer>
+</main>
+</body>
+</html>
