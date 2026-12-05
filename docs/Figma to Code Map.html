@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figma to Code Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE work: a technical reference for designers and engineers on HiLabs Careers
+   IDEA the HiLabs product itself, as Figma draws it: white sidebar, rounded cards, soft-blue selection
+   PICTURE a three-lane map: the Figma file's pages on the left, the code folders they become on the right
+   COLOUR the Figma tokens: canvas #f5f7fa, ink #18212f, navy #101e33, blue #006fce, status green/amber/red
+   TYPE Inter 700 titles + Inter body, Roboto Mono for paths
+   LAYOUT title and summary across the top, the lane map full width beneath; then sections in one 1240px column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#18212f,#f1f1f1);--muted:light-dark(#596779,#a3a9b1);--paper:light-dark(#f5f7fa,#1d1d1f);--line:light-dark(#dde4ed,#33353a);--brand:light-dark(#006fce,#4ea3ff);--brand-soft:light-dark(#ebf5ff,#10263d);--char:#101e33;--ok:light-dark(#176c4e,#4fd19f);--ok-soft:light-dark(#eaf7f0,#10291f);--warn:light-dark(#8b590a,#f0a85a);--warn-soft:light-dark(#fff4dc,#2e2010);--bad:light-dark(#b33232,#ff7b7b);--bad-soft:light-dark(#fff0ef,#331616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:700}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+code,.path{font-family:"Roboto Mono",ui-monospace,monospace;font-size:13.5px;overflow-wrap:anywhere}
+code{background:var(--paper);padding:1px 5px}
+a{color:var(--brand)}
+.lead{font-size:18px;color:var(--muted);max-width:78ch}
+.top{background:var(--char);color:#fff;position:relative;overflow:hidden}
+.top .lead{color:#c9ccd1}
+.top::after{content:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:#3d3d3d;margin-top:26px;max-width:900px}
+.facts div{background:var(--char);padding:12px 14px}
+.facts b{display:block;font-size:30px;font-weight:700;line-height:1.1}
+.facts span{font-size:13px;color:#b5b9bf}
+nav.scroll{display:flex;gap:4px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav.scroll a{flex:none;padding:8px 12px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500}
+nav.scroll a:hover{background:var(--paper)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+pre,.scroll{overflow-x:auto}
+.lanes{display:grid;gap:14px;margin-top:8px}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1.35fr);align-items:stretch}
+.fig-page{background:var(--paper);border:1px solid var(--line);padding:16px 18px;position:relative}
+.fig-page small{display:block;color:var(--muted);font-size:13px}
+.fig-page strong{font-size:17px}
+.arrow{display:grid;place-items:center;color:var(--brand)}
+.arrow svg{width:40px;height:20px}
+.code-box{border:2px solid var(--ink);padding:14px 18px;display:grid;gap:6px;position:relative}
+.code-box.hi::after{content:"";position:absolute;top:-2px;right:-2px;width:22px;height:22px;background:var(--brand);clip-path:polygon(0 0,100% 0,100% 100%)}
+.code-box div{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.code-box span{color:var(--muted);font-size:14px}
+@media(max-width:700px){.lane{grid-template-columns:minmax(0,1fr)}.arrow{height:30px}.arrow svg{transform:rotate(90deg)}}
+.anat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.frame{border:1px solid var(--line);display:grid;grid-template-columns:30% 1fr;grid-template-rows:auto 1fr;min-height:330px;font-size:13px}
+.frame .nav{grid-row:1/3;background:var(--char);color:#fff;padding:14px;display:grid;align-content:start;gap:6px}
+.frame .nav i{font-style:normal;padding:6px 8px;color:#c9ccd1}
+.frame .nav i.on{background:#ebf5ff;color:#006fce}
+.frame .hdr{border-bottom:1px solid var(--line);padding:12px 14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.frame .body{padding:14px;display:grid;gap:10px;grid-template-columns:1fr 1fr;align-content:start;background:var(--paper)}
+.frame .body div{background:var(--bg);border:1px solid var(--line);padding:10px;min-height:62px}
+.frame .body div.w{grid-column:1/3}
+.tag{display:inline-block;font:500 11.5px "Roboto Mono",monospace;background:var(--brand);color:#fff;padding:2px 6px;margin-top:4px}
+.legend{display:grid;gap:12px}
+.legend div{border-left:3px solid var(--brand);padding:2px 0 2px 14px}
+.legend b{display:block}
+@media(max-width:800px){.anat{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 6px}
+.tools input{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:min(320px,100%);height:44px}
+.tools input:focus,.chip:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.chip{font:500 14px Inter,sans-serif;height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+tr.sec td{background:var(--paper);font-weight:700;font-size:15px;border-bottom:1px solid var(--ink)}
+.st{display:inline-block;font-size:12.5px;font-weight:500;padding:2px 8px;white-space:nowrap;border:1px solid}
+.st.built{color:var(--ok);background:var(--ok-soft)}
+.st.part{color:var(--warn);background:var(--warn-soft)}
+.st.gap{color:var(--bad);background:var(--bad-soft)}
+.muted{color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.rule{border:1px solid var(--line);padding:16px 18px;background:var(--bg)}
+.rule h3{margin:0 0 6px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px;max-width:900px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;height:32px;background:var(--ink);color:var(--bg);font-weight:700}
+.tree{background:var(--paper);border:1px solid var(--line);padding:16px 18px;margin:0;font:13.5px/1.6 "Roboto Mono",monospace}
+.tree em{font-style:normal;color:var(--muted)}
+.tree b{color:var(--brand);font-weight:500}
+.alt{background:var(--paper)}
+.alt .rule{background:var(--bg)}
+footer{font-size:13px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left;flex:none}.stack tr.sec td{justify-content:flex-start}.stack tr.sec td::before{content:none}}
+@media(prefers-reduced-motion:no-preference){tbody tr{transition:opacity .15s}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>Figma to code: where every layer lives</h1>
+    <p class="lead">The HiLabs Careers Figma file has three pages. Foundations become theme tokens in <code style="background:#3d3d3d">app/globals.css</code>. The component library becomes <code style="background:#3d3d3d">components/ui</code> and <code style="background:#3d3d3d">components/layout</code>. Each of the six role sections (01 to 06) becomes routes in <code style="background:#3d3d3d">app/</code> that render screens from <code style="background:#3d3d3d">features/&lt;area&gt;/components</code>.</p>
+    <div class="facts" id="facts"></div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#map">Page map</a><a href="#anatomy">Screen anatomy</a><a href="#screens">Screen by screen</a><a href="#components">Components</a><a href="#foundations">Foundations</a><a href="#manage">Managing components</a><a href="#gaps">Gaps</a>
+</nav>
+
+<section class="band" id="map">
+  <div class="wrap">
+    <h2>Each Figma page has one home in the code</h2>
+    <p class="muted">Figma file <code>VXWIsPSuXRpLWHCSUWhIMZ</code>. Frames are named <code>Role / Screen / Breakpoint</code>, with Desktop 1440, Tablet 834 and Mobile 390. The code builds one responsive screen per design, so the three breakpoint frames of a design all map to the same component.</p>
+    <div class="lanes" id="lanes"></div>
+  </div>
+</section>
+
+<section class="band alt" id="anatomy">
+  <div class="wrap anat">
+    <div>
+      <h2>Every screen frame has the same three layers</h2>
+      <p>Each desktop frame in sections 02 to 06 contains <b>Role navigation</b>, <b>Application header</b> and <b>Page body</b>. Section 01 has no sidebar. The first two are drawn once for the whole app. Only the page body is different on each screen.</p>
+      <div class="legend">
+        <div><b>Role navigation → <span class="path">components/layout/sidebar.tsx</span></b>The items come from <code>config/navigation.ts</code>, one list per role (Company Admin and Company HR get different lists). The same file gives the caption ("Careers / Student") and the guidance card text. Below 1024px the sidebar becomes the 72px rail (<code>SidebarRail</code>); below 768px, <code>BottomNav</code> shows the first four items. <code>nav-link.tsx</code> draws the Default and Selected states of the Figma "Navigation item" component.</div>
+        <div><b>Application header → <span class="path">components/layout/app-shell.tsx</span></b>The breadcrumb ("My workspace / Overview") comes from the selected nav item; the search icon goes to the role's search page. The bell and the account menu are passed in by <code>app/(app)/layout.tsx</code>: <code>NotificationBell</code> (prop <code>bell</code>) and <code>UserMenu</code> (prop <code>account</code>). Company users also get <code>CompanySwitcher</code> in the sidebar.</div>
+        <div><b>Page body → <span class="path">features/&lt;area&gt;/components/&lt;thing&gt;-screen.tsx</span></b>Each named block inside "Page body" (for example "Placement readiness" or "Recent applications") is a part of that screen. A part that's reused becomes its own file next to the screen.</div>
+      </div>
+    </div>
+    <div>
+      <div class="frame" role="img" aria-label="Wireframe of Student / Overview / Desktop with its three layers labelled">
+        <div class="nav"><b style="color:#fff">Role navigation</b><span class="tag">sidebar.tsx</span><i class="on">Overview</i><i>My profile</i><i>Discover jobs</i><i>My applications</i><i>Interviews</i><i>Saved jobs</i></div>
+        <div class="hdr"><span><b>Application header</b><br><span class="tag">app-shell.tsx</span></span><span class="muted">breadcrumb · search · bell · account</span></div>
+        <div class="body">
+          <div class="w"><b>Page body</b><br><span class="tag">student-dashboard-screen.tsx</span></div>
+          <div>Placement readiness<br><span class="tag">CompletionCard</span></div>
+          <div>Application summary<br><span class="tag">StageBadge</span></div>
+          <div class="w">Next steps and opportunities<br><span class="tag">JobCard</span></div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:13px">Student / Overview / Desktop (node 2:537). The layer names come from the Figma file. The tags show the code that draws each layer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="screens">
+  <div class="wrap">
+    <h2>Screen by screen: Figma frame, URL, file</h2>
+    <p class="muted">Screen files are under <code>frontend/src/features/</code> and route files under <code>frontend/src/app/</code>. Each route's <code>page.tsx</code> only sets the title and renders the screen.</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Filter: screen, URL or file" aria-label="Filter screens">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="built" aria-pressed="false">Built</button>
+      <button class="chip" data-f="part" aria-pressed="false">Partly built</button>
+      <button class="chip" data-f="gap" aria-pressed="false">Not built</button>
+    </div>
+    <div class="scroll"><table class="stack" id="screenTable"><thead><tr><th>Figma frame</th><th>URL</th><th>Screen file</th><th>Parts it uses</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band alt" id="components">
+  <div class="wrap">
+    <h2>Library components map to <code>components/ui</code></h2>
+    <p>The "02 • Design system — Components" page defines the main components. Screens use instances of them: <b>Input</b> 498 times, <b>Button</b> 453, <b>Mobile record</b> 78, <b>Metric</b> 36, <b>Checkbox</b> 18, <b>Switch</b> 15 and <b>Radio</b> 6. In code, each one is a shared component with no business logic. Figma variants such as <code>Kind=Primary, State=Hover</code> become props.</p>
+    <div class="scroll"><table class="stack" id="compTable"><thead><tr><th>Figma component</th><th>Variants in Figma</th><th>Code</th><th>How the variants map</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="foundations">
+  <div class="wrap">
+    <h2>Foundations become theme tokens</h2>
+    <p>"01 • Design system — Foundations" holds 14 colour tokens, the type scale, spacing and breakpoints. The code puts its tokens in the <code>@theme</code> block of <code>src/app/globals.css</code> and uses them as Tailwind classes (<code>bg-brand</code>, <code>text-ink</code>, <code>border-line</code>). The Figma token names differ from the code names, so this table pairs them. Check the hex values in Figma before changing either side.</p>
+    <div class="scroll"><table class="stack" id="tokTable"><thead><tr><th>Figma token</th><th>Code token</th><th>Use</th></tr></thead><tbody></tbody></table></div>
+    <h3>Where design and code used to differ (all resolved in v4.1)</h3>
+    <div class="scroll"><table class="stack" id="diffTable"><thead><tr><th>Topic</th><th>Figma says</th><th>Code does</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band alt" id="manage">
+  <div class="wrap">
+    <h2>How components are managed</h2>
+    <p>The code has four layers. A component's layer depends on what it knows: brand only, the page frame, one business area, or a whole screen.</p>
+    <div class="rules">
+      <div class="rule"><h3>1. Primitives</h3><p><code>components/ui/</code>. These match the Figma Components page: Button, Input, Badge, Modal, Table, Tabs, Alert, Stat. They know nothing about jobs or students. They never import from <code>features/</code>.</p></div>
+      <div class="rule"><h3>2. Frame</h3><p><code>components/layout/</code>. The app shell, sidebar, nav link, page header and logo. They draw the Role navigation and Application header layers that every screen shares.</p></div>
+      <div class="rule"><h3>3. Feature parts</h3><p><code>features/&lt;area&gt;/components/</code>. Pieces that show business data: JobCard, StageBadge, WithdrawDialog, MemberList. Another feature may import them. For example, the talent profile reuses <code>ProfileView</code>.</p></div>
+      <div class="rule"><h3>4. Screens and routes</h3><p><code>&lt;thing&gt;-screen.tsx</code> is the Page body of one Figma frame. <code>app/**/page.tsx</code> gives it a URL and a title. The access check lives in the route group's layout (<code>RoleGate</code>, <code>CompanyGate</code>).</p></div>
+    </div>
+    <h3>Where a feature's files go</h3>
+<pre class="tree">features/<b>jobs</b>/
+  api.ts            <em>endpoints only, e.g. jobsApi.get(jobId)</em>
+  types.ts          <em>request and response shapes</em>
+  queries.ts        <em>jobKeys + useJob, useCreateJob… (TanStack Query)</em>
+  lib/              <em>pure helpers and fixed lists, no React</em>
+  components/
+    discover-jobs-screen.tsx   <em>Figma: Student / Discover jobs</em>
+    job-detail-screen.tsx      <em>Figma: Student / Job details</em>
+    job-card.tsx               <em>Figma component: Job card</em>
+    job-form.tsx               <em>Figma: Company Admin / Post a job</em></pre>
+    <h3>Adding a new Figma screen to the code</h3>
+    <ol class="steps">
+      <li><div><b>Find the role section and the URL.</b> The section number tells you the route group: 01 → <code>app/(auth)</code>, 02 → <code>app/(app)/(student)</code>, 03 and 04 → <code>app/(app)/company/[companyId]</code>, 05 and 06 → <code>app/(app)/admin</code>. Add the URL to <code>config/routes.ts</code>, and add a sidebar item in <code>config/navigation.ts</code> if the frame's Role navigation shows one.</div></li>
+      <li><div><b>Pick the feature by its data, not by role.</b> Company Admin and Company HR share one screen. Their permissions differ through <code>useCompany().isAdmin</code>, which reads the membership role <code>COMPANY_ADMIN</code> or <code>COMPANY_HR</code>. There are no duplicated screens.</div></li>
+      <li><div><b>Add API calls before the UI.</b> Add the endpoint to <code>api.ts</code>, its types to <code>types.ts</code>, and a hook to <code>queries.ts</code>. A component reads the hook's data as <code>q.data?.data</code>.</div></li>
+      <li><div><b>Build the screen from primitives.</b> Each Figma instance becomes the <code>components/ui</code> component of the same name. A block that appears on two screens moves to its own file in the feature.</div></li>
+      <li><div><b>Add the thin route.</b> Create <code>page.tsx</code> with <code>export const metadata = { title }</code>, rendering <code>&lt;ThingScreen /&gt;</code>.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="gaps">
+  <div class="wrap">
+    <h2>Every Figma screen is built</h2>
+    <p>Design, code, PRD v4.1 and the API agree. The table records what changed to get here.</p>
+    <div class="scroll"><table class="stack" id="gapTable"><thead><tr><th>Item</th><th>Where</th><th>What is needed</th></tr></thead><tbody></tbody></table></div>
+    <footer style="margin-top:28px">This map comes from the Figma file's layer metadata (pages 0:1, 2:180 and 2:181) and the code in <code>frontend/src</code> on 5 December 2026. Detailed conventions: <code>frontend/docs/project-structure.md</code> and <code>frontend/docs/api-and-state.md</code>.</footer>
+  </div>
+</section>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = (s) => s ? `<span class="path">${esc(s)}</span>` : '<span class="muted">none</span>';
+const ST = {built:'Built', part:'Partly built', gap:'Not built'};
+const st = (k) => `<span class="st ${k}">${ST[k]}</span>`;
+
+const lanes = [
+  ['00 • HiLabs Careers — Experiences', 'Start here frame + 6 role sections: 53 designs × 3 breakpoints = 159 frames', [['app/', 'routes, layouts, access checks per route group'], ['features/<area>/components/*-screen.tsx', 'one screen per Figma design'], ['config/routes.ts · config/navigation.ts', 'URLs and the Role navigation items']], true],
+  ['02 • Design system — Components', 'Component library + States & responsive patterns', [['components/ui/', 'Button, Input, Badge, Modal, Alert, Table, Tabs, Stat…'], ['components/layout/', 'app shell, sidebar, nav link, page header, logo']]],
+  ['01 • Design system — Foundations', 'Colour tokens, type scale, spacing, breakpoints', [['src/app/globals.css', '@theme tokens → Tailwind classes'], ['config/site.ts', 'product name and description']]],
+];
+const arrow = '<svg viewBox="0 0 40 20" aria-hidden="true"><path d="M0 10h34M28 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+document.getElementById('lanes').innerHTML = lanes.map(([name, sub, code, hi]) => `<div class="lane"><div class="fig-page"><small>Figma page</small><strong>${esc(name)}</strong><small>${esc(sub)}</small></div><div class="arrow">${arrow}</div><div class="code-box${hi ? ' hi' : ''}">${code.map(([p, d]) => `<div>${P(p)}<span>${esc(d)}</span></div>`).join('')}</div></div>`).join('');
+
+const sections = [
+  ['01 • Access & onboarding', 'features/auth · app/(auth)', [
+    ['Sign in', '/login', 'auth/components/sign-in-screen.tsx', 'AuthFrame, PasswordField', 'built'],
+    ['Student registration', '/register', 'auth/components/register-screen.tsx', 'AuthHeading, SuccessPanel', 'built'],
+    ['Verify email', '/verify-email', 'auth/components/verify-email-screen.tsx', 'TokenLinkState', 'built'],
+    ['Create student account', '/register/complete', 'auth/components/complete-registration-screen.tsx', 'PasswordField, TokenLinkState', 'built'],
+    ['Company registration', '/company/register', 'auth/components/company-registration-screen.tsx', 'PasswordField, TokenLinkState', 'built'],
+    ['Accept HR invitation', '/hr/invite', 'auth/components/hr-invitation-screen.tsx', 'PasswordField, TokenLinkState', 'built'],
+    ['Activation & recovery', '/activate, /forgot-password, /reset-password', 'auth/components/activation-screen.tsx + forgot-password-screen.tsx + reset-password-screen.tsx', 'PasswordField, TokenLinkState, SuccessPanel', 'built'],
+  ]],
+  ['02 • Student', 'app/(app)/(student) · RoleGate STUDENT', [
+    ['Overview', '/dashboard', 'student-profile/components/student-dashboard-screen.tsx', 'CompletionCard, JobCard, StageBadge', 'built'],
+    ['My profile', '/profile?tab=details', 'student-profile/components/profile-screen.tsx', 'DetailsForm, CompletionCard, FileAvatar', 'built'],
+    ['Education & experience', '/profile?tab=education, experience', 'student-profile/components/collection-section.tsx', 'RecordForm, lib/profile-fields.ts', 'built'],
+    ['Projects & skills', '/profile?tab=projects, skills', 'student-profile/components/skills-panel.tsx', 'CollectionSection, SkillPicker (catalog)', 'built'],
+    ['Resume library', '/profile?tab=resumes', 'student-profile/components/resumes-panel.tsx', 'uploadFile (files/lib/transfer.ts)', 'built'],
+    ['Discover jobs', '/jobs', 'jobs/components/discover-jobs-screen.tsx', 'JobCard, SkillPicker', 'built'],
+    ['Job details', '/jobs/[jobId]', 'jobs/components/job-detail-screen.tsx', 'JobMeta, CompanyMark, SaveButton; Apply now links to Review application', 'built'],
+    ['Review application', '/jobs/[jobId]/apply', 'applications/components/review-application-screen.tsx', 'Readiness checks, resume choice, cover letter, submitted state', 'built'],
+    ['My applications', '/applications', 'applications/components/applications-screen.tsx', 'StageBadge', 'built'],
+    ['Application timeline', '/applications/[applicationId]', 'applications/components/application-detail-screen.tsx', 'StageTrack, Timeline, WithdrawDialog', 'built'],
+    ['Interview tracking', '/interviews', 'applications/components/student-interviews-screen.tsx', 'useMyApplicationPages({ stage: INTERVIEW })', 'built'],
+    ['Saved jobs', '/saved', 'jobs/components/saved-jobs-screen.tsx', 'JobCard', 'built'],
+    ['Notification centre', '/notifications', 'notifications/components/notifications-screen.tsx', 'NotificationBell in the header', 'built'],
+  ]],
+  ['03 • Company Admin', 'app/(app)/company/[companyId] · CompanyGate · membership COMPANY_ADMIN', [
+    ['Hiring overview', '/company/[companyId]', 'companies/components/company-overview-screen.tsx', 'CompanyStatusBadge, CompanyStatusBanner', 'built'],
+    ['Company & verification', '/company/[companyId]/settings', 'companies/components/company-settings-screen.tsx', 'CompanyProfileForm, DomainList', 'built'],
+    ['Recruiters & invitations', '/company/[companyId]/team', 'companies/components/team-screen.tsx', 'MemberList, HrInvitationList, MembershipRequestList', 'built'],
+    ['Applicants (all jobs)', '/company/[companyId]/applicants', 'applications/components/company-applicants-screen.tsx', 'Stage count tiles, Table, LoadMore (GET /companies/{c}/applications, stage-counts)', 'built'],
+    ['Interview tracking', '/company/[companyId]/interviews', 'applications/components/company-interviews-screen.tsx', 'Table, candidate contact card, Move to offered', 'built'],
+    ['Invite recruiter', '/company/[companyId]/team/invite', 'companies/components/invite-recruiter-screen.tsx', 'RadioGroup (needs approval / pre-approved)', 'built'],
+    ['Post a job', '/company/[companyId]/jobs/new', 'jobs/components/new-job-screen.tsx', 'JobForm', 'built'],
+    ['Talent search', '/company/[companyId]/talent', 'talent/components/talent-search-screen.tsx', 'SkillPicker; talent-profile-screen.tsx for one student', 'built'],
+    ['Job pipeline', '/company/[companyId]/jobs/[jobId]', 'jobs/components/company-job-screen.tsx', 'ApplicantPipeline, BulkMoveDialog, JobForm', 'built'],
+    ['Candidate review', '/company/[companyId]/applications/[applicationId]', 'applications/components/candidate-screen.tsx', 'ProfileView, MoveStagePanel, NoteList, StageTrack, Timeline', 'built'],
+  ]],
+  ['04 • Company HR', 'same routes as 03 · membership COMPANY_HR (no team or company editing)', [
+    ['Recruiter overview', '/company/[companyId]', 'companies/components/company-overview-screen.tsx', 'Same screen as Hiring overview, filtered by role', 'built'],
+    ['Company jobs', '/company/[companyId]/jobs', 'jobs/components/company-jobs-screen.tsx', '', 'built'],
+    ['Talent search', '/company/[companyId]/talent', 'talent/components/talent-search-screen.tsx', 'InviteToApplyDialog on the profile', 'built'],
+    ['Applicants', '/company/[companyId]/applicants', 'applications/components/company-applicants-screen.tsx', 'Same screen as 03; bulk moves on each job page', 'built'],
+    ['Candidate review', '/company/[companyId]/applications/[applicationId]', 'applications/components/candidate-screen.tsx', 'MoveStagePanel, NoteList', 'built'],
+    ['Interview tracking', '/company/[companyId]/interviews', 'applications/components/company-interviews-screen.tsx', 'Scheduling happens outside the portal', 'built'],
+    ['Recruiter profile', '/company/[companyId]/profile', 'companies/components/recruiter-profile-screen.tsx', 'RecruiterProfileCard, membership and security cards', 'built'],
+    ['Post a job', '/company/[companyId]/jobs/new', 'jobs/components/new-job-screen.tsx', 'JobForm', 'built'],
+  ]],
+  ['05 • HiLabs HR', 'app/(app)/admin · RoleGate PORTAL_HR', [
+    ['Operations overview', '/admin', 'admin/components/admin-overview-screen.tsx', 'Stat, CompanyStatusBadge', 'built'],
+    ['Student directory', '/admin/students', 'admin/components/student-directory-screen.tsx', 'Filters, Table, LoadMore (GET /admin/students)', 'built'],
+    ['Student profile', '/admin/students/[studentId]', 'admin/components/admin-student-screen.tsx', 'ProfileView, readiness, enrolment, account, history, reapply exception', 'built'],
+    ['Placement tracking', '/admin/placements', 'admin/components/placements-screen.tsx', 'Table, stage history card (GET /admin/applications)', 'built'],
+    ['Partner companies', '/admin/companies', 'admin/components/admin-companies-screen.tsx', 'CompanyStatusBadge, Tabs by status', 'built'],
+    ['Company review', '/admin/companies/[companyId]', 'admin/components/admin-company-screen.tsx', 'CompanyDecisionDialog, CompanyPermissionsCard, CompanyAssignmentCard', 'built'],
+    ['Programmes & cohorts', '/admin/catalog', 'admin/components/catalog-screen.tsx', 'ProgramList, ProgramDialog, SkillList', 'built'],
+    ['Import learners', '/admin/learner-imports', 'admin/components/learner-imports-screen.tsx', 'EnrolmentFields, Stat, Table; template download', 'built'],
+    ['Learner allowlist', '/admin/allowlist', 'admin/components/allowlist-screen.tsx', 'AllowlistTable, AddAllowlistEntryDialog', 'built'],
+    ['Create partner', '/admin/companies/new', 'admin/components/new-company-screen.tsx', 'Also /admin/invitations → InviteCompanyDialog', 'built'],
+  ]],
+  ['06 • Master Admin', 'app/(app)/admin · RoleGate MASTER_ADMIN (all of 05, plus the screens below)', [
+    ['Governance overview', '/admin', 'admin/components/admin-overview-screen.tsx', 'Same screen as 05', 'built'],
+    ['Company approvals', '/admin/companies?status=IN_REVIEW', 'admin/components/admin-companies-screen.tsx', 'CompanyDecisionDialog on the company page', 'built'],
+    ['HiLabs HR administration', '/admin/staff', 'admin/components/staff-screen.tsx', 'AddStaffDialog', 'built'],
+    ['Student oversight', '/admin/students', 'admin/components/student-directory-screen.tsx', 'Same screens as 05; overrides from the student page', 'built'],
+    ['Programme management', '/admin/catalog', 'admin/components/catalog-screen.tsx', 'ProgramList, SkillList', 'built'],
+    ['Platform settings', '/admin/settings', 'admin/components/platform-settings-screen.tsx', 'PlatformSettingsForm, FeatureFlagList, SearchFilterPresets', 'built'],
+    ['Audit trail', '/admin/audit', 'admin/components/audit-log-screen.tsx', 'LoadMore', 'built'],
+    ['Audited override', '/admin/overrides/new', 'admin/components/override-screen.tsx', 'OVERRIDE_ACTIONS; current state from GET /admin/applications/{id}', 'built'],
+  ]],
+  ['07 • Shared & account', 'added to Figma in v4.1 for screens that were only in code', [
+    ['Landing', '/', 'home/components/landing-screen.tsx', 'Logo, Button', 'built'],
+    ['Company picker', '/company', 'companies/components/company-picker-screen.tsx', 'Memberships from /auth/me', 'built'],
+    ['OAuth consent', '/oauth/consent', 'account/components/oauth-consent-screen.tsx', 'AuthFrame', 'built'],
+    ['Account settings', '/settings', 'account/components/settings-screen.tsx', 'ChangePasswordForm, SessionList, EmailPreferences, ApiTokens', 'built'],
+    ['Company invitations', '/admin/invitations', 'admin/components/company-invitations-screen.tsx', 'InviteCompanyDialog', 'built'],
+  ]],
+];
+
+const comps = [
+  ['Button', 'Kind: Primary, Secondary, Quiet, Danger × State: Default, Hover, Focus, Disabled, Loading', 'components/ui/button.tsx', 'variant="primary" | "outline" | "ghost" | "danger"; loading prop; hover and focus are CSS states', 'built'],
+  ['Input', 'State: Default, Focus, Error, Disabled', 'components/ui/input.tsx', 'Field (label, hint, error) wrapping Input, Select or Textarea', 'built'],
+  ['Checkbox · Switch', 'one each', 'components/ui/choice.tsx', 'Checkbox; Toggle has role="switch"', 'built'],
+  ['Radio', 'one', 'components/ui/choice.tsx', 'RadioGroup: soft-blue tile per option with its description', 'built'],
+  ['Badge', 'Status: Active, In review, Interview, Rejected, Draft, Shortlisted, Qualified, Not qualified, Current · Clean, Scanning, Profile Complete', 'components/ui/badge.tsx', 'tone="neutral|blue|green|amber|red|dark"; StageBadge and CompanyStatusBadge pick the tone from the status', 'built'],
+  ['Navigation item', 'State: Default, Selected', 'components/layout/nav-link.tsx', 'Selected = soft-blue fill, blue text; compact prop for the tablet rail', 'built'],
+  ['Tabs', 'one', 'components/ui/tabs.tsx', 'Tabs with value + onChange', 'built'],
+  ['Metric', 'one', 'components/ui/metric-card.tsx', 'Stat', 'built'],
+  ['Job card', 'one', 'features/jobs/components/job-card.tsx', 'Feature part, not a ui primitive, because it shows job data', 'built'],
+  ['Mobile record', 'one', 'components/ui/data-table.tsx', 'Below 768px each row becomes a bordered record card with column labels (.hi-table in globals.css)', 'built'],
+  ['Data table row', 'one', 'components/ui/data-table.tsx', 'Table', 'built'],
+  ['Confirmation dialog · Responsive dialog', 'Type: Withdraw, Reject, Override, Session × View: Desktop, Mobile', 'components/ui/dialog.tsx', 'Modal, used by WithdrawDialog and MoveStagePanel (reject). Override is a page (D28). The session warning is an Alert in AppShell', 'built'],
+  ['Alert Info · Error · Conflict · Success', 'four', 'components/ui/alert.tsx', 'Alert tone; ErrorAlert turns an ApiError into text', 'built'],
+  ['Recovery state', 'State: Empty, No results, Profile blocked, Scanning, Rejected file, Conflict, Suspended, Pending HR, Expired, Locked', 'components/ui/state-message.tsx', 'EmptyState; token links use TokenLinkState; status banners use CompanyStatusBanner', 'built'],
+];
+
+const tokens = [
+  ['blue', '--color-brand (#006fce)', 'links, primary buttons, selected nav'], ['blueDark', '--color-brand-600 / -700', 'hover and pressed'], ['blueSoft', '--color-brand-50 / -100', 'blue badge, selected rows'],
+  ['ink · navy', '--color-ink, --color-navy', 'text; navy for dark buttons, hero cards and overlays'], ['muted', '--color-muted', 'secondary text'], ['border', '--color-line', 'card and table edges'], ['canvas', '--color-paper', 'page background'], ['white', 'white', 'cards and inputs'],
+  ['green · greenSoft', '--color-success, -success-50', 'Active, Qualified, Clean'], ['amber · amberSoft', '--color-warning, -warning-50', 'In review, Scanning'], ['red · redSoft', '--color-danger, -danger-50', 'Rejected, errors, Danger button'],
+];
+const diffs = [
+  ['Typeface', 'Inter for every size', 'Inter (next/font in app/layout.tsx). Matches since v4.1'],
+  ['Corner radius', 'Cards 12px, buttons 8px, badges 6px', '--radius-lg 12px, --radius-md 8px, --radius-sm 6px. Matches since v4.1'],
+  ['Desktop sidebar', 'White 240px sidebar (≥1024px)', 'Sidebar in a w-60 (240px) aside from lg. Matches since v4.1'],
+  ['Tablet', '72px compact icon rail (768 to 1023px)', 'SidebarRail in a 72px aside from md to lg. Matches since v4.1'],
+  ['Mobile', 'Menu + bottom navigation (below 768px)', 'Top bar with menu drawer, BottomNav with the first four items. Matches since v4.1'],
+];
+const gaps = [
+  ['Nothing left to build', 'All sections', 'Every Figma design has a route and a screen. The four former dialogs (Review application, Invite recruiter, Import learners, Audited override) are pages, as Figma draws them.'],
+  ['Code-only screens', '07 • Shared & account', 'Landing, company picker, OAuth consent, account settings and company invitations now have Figma frames in section 07.'],
+  ['Backend', 'PRD v4.1 §8.11a, §8.14', 'New endpoints behind the new screens: GET /companies/{c}/applications, …/stage-counts, GET /admin/students(/{id}(/applications)), GET /admin/applications(/{id}).'],
+];
+
+const sec = (name, note) => `<tr class="sec"><td colspan="5">${esc(name)} <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span></td></tr>`;
+const tbody = document.querySelector('#screenTable tbody');
+let filter = 'all', query = '';
+const render = () => {
+  const q = query.trim().toLowerCase();
+  tbody.innerHTML = sections.map(([name, note, rows]) => {
+    const keep = rows.filter((r) => (filter === 'all' || r[4] === filter) && (!q || r.join(' ').toLowerCase().includes(q)));
+    if (!keep.length) return '';
+    return sec(name, note) + keep.map(([f, url, file, parts, s]) => `<tr><td data-l="Figma"><b>${esc(f)}</b></td><td data-l="URL">${url ? `<span class="path">${esc(url)}</span>` : '<span class="muted">none</span>'}</td><td data-l="File">${file ? P('features/' + file) : '<span class="muted">none</span>'}</td><td data-l="Parts">${esc(parts)}</td><td data-l="Status">${st(s)}</td></tr>`).join('');
+  }).join('') || '<tr><td colspan="5" class="muted">No screen matches that filter.</td></tr>';
+};
+render();
+document.getElementById('q').addEventListener('input', (e) => { query = e.target.value; render(); });
+for (const b of document.querySelectorAll('.chip')) b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  for (const o of document.querySelectorAll('.chip')) o.setAttribute('aria-pressed', String(o === b));
+  render();
+});
+
+document.querySelector('#compTable tbody').innerHTML = comps.map(([n, v, c, how, s]) => `<tr><td data-l="Figma"><b>${esc(n)}</b></td><td data-l="Variants">${esc(v)}</td><td data-l="Code">${P(c)}</td><td data-l="Mapping">${esc(how)}</td><td data-l="Status">${st(s)}</td></tr>`).join('');
+document.querySelector('#tokTable tbody').innerHTML = tokens.map(([f, c, u]) => `<tr><td data-l="Figma"><code>${esc(f)}</code></td><td data-l="Code"><code>${esc(c)}</code></td><td data-l="Use">${esc(u)}</td></tr>`).join('');
+document.querySelector('#diffTable tbody').innerHTML = diffs.map(([t, f, c]) => `<tr><td data-l="Topic"><b>${esc(t)}</b></td><td data-l="Figma">${esc(f)}</td><td data-l="Code">${esc(c)}</td></tr>`).join('');
+document.querySelector('#gapTable tbody').innerHTML = gaps.map(([i, w, n]) => `<tr><td data-l="Item"><b>${esc(i)}</b></td><td data-l="Where">${esc(w)}</td><td data-l="Needed">${esc(n)}</td></tr>`).join('');
+
+const all = sections.flatMap((s) => s[2]);
+const count = (k) => all.filter((r) => r[4] === k).length;
+document.getElementById('facts').innerHTML = [[all.length, 'designs in 7 sections'], [count('built'), 'built as pages'], [1104, 'component instances']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
