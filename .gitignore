@@ -14,3 +14,5 @@ coverage/
 graphify-out/
 *.tsbuildinfo
 .vercel/
+
+.claude/
